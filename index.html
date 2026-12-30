@@ -288,9 +288,8 @@
           <p class="muted">Converta seus vídeos MP4 ou WebM para o formato das cinemáticas, neste computador.</p>
           <div class="panel">
             <p class="muted">
-              <strong>Experimental.</strong> Codec, tamanho e FPS seguem os vídeos do próprio jogo, mas o resultado
-              ainda não foi testado nele. Os vídeos do jogo são verticais: use a prévia para escolher a parte que
-              aparece.
+              <strong>Experimental.</strong> Codec, tamanho e FPS seguem os vídeos do próprio jogo, e o VP9 já funcionou
+              em um card de teste. Os vídeos do jogo são verticais: ajuste o enquadramento de cada cena abaixo.
             </p>
             <div class="fields">
               <label
@@ -322,13 +321,12 @@
                 </select></label
               >
               <label
-                >Enquadramento<select id="usmFit">
-                  <option value="cover">Preencher a tela, cortando as sobras</option>
-                  <option value="contain">Mostrar tudo, com faixas pretas</option>
+                >Fundo das áreas sem vídeo<select id="usmBackground">
+                  <option value="blur">Vídeo desfocado</option>
+                  <option value="black">Preto</option>
                 </select></label
               >
-              <label>Posição horizontal do corte<input id="usmX" type="range" min="0" max="100" value="50" /></label>
-              <label>Posição vertical do corte<input id="usmY" type="range" min="0" max="100" value="50" /></label>
+
               <label
                 >Quadros por segundo<select id="usmFps">
                   <option value="30">30</option>
@@ -348,11 +346,45 @@
               <label>Fim (s, vazio = até o final)<input id="usmEnd" type="number" min="0" step=".01" /></label>
             </div>
             <label class="inline" style="margin: 14px 0"
-              ><input id="usmAudio" type="checkbox" /> Incluir o áudio do vídeo no USM (os vídeos do jogo não têm; pode
-              não tocar)</label
+              ><input id="usmAudio" type="checkbox" /> Incluir o áudio do vídeo no USM (experimental: os vídeos do jogo
+              não têm)</label
+            >
+            <label class="inline" style="margin: 14px 0"
+              ><input id="usmNormalize" type="checkbox" checked /> Aumentar o volume até o máximo sem distorcer</label
             >
             <p id="usmSource" class="muted"></p>
-            <video id="usmPreview" controls muted playsinline preload="auto" hidden></video>
+            <div id="usmFraming" hidden>
+              <div class="usmViews">
+                <figure>
+                  <video id="usmPreview" controls muted playsinline preload="auto"></video>
+                  <figcaption>Vídeo de origem</figcaption>
+                </figure>
+                <figure>
+                  <canvas id="usmFrame" role="img" aria-label="Como ficará na tela do jogo"></canvas>
+                  <figcaption>Como ficará na tela do jogo</figcaption>
+                </figure>
+              </div>
+              <div class="fields">
+                <label
+                  >Zoom (esquerda mostra tudo, direita preenche a tela)<input
+                    id="usmZoom"
+                    type="range"
+                    min="0"
+                    max="100"
+                    value="100"
+                /></label>
+                <label>Posição horizontal<input id="usmX" type="range" min="0" max="100" value="50" /></label>
+                <label>Posição vertical<input id="usmY" type="range" min="0" max="100" value="50" /></label>
+              </div>
+              <p class="muted">
+                Pare o vídeo no início de uma cena, crie uma cena ali e ajuste. Cada cena vale até a próxima.
+              </p>
+              <div class="row">
+                <button id="usmAddScene">Criar cena neste ponto</button
+                ><button id="usmRemoveScene" disabled>Remover cena atual</button>
+              </div>
+              <div class="row" id="usmScenes" aria-label="Cenas"></div>
+            </div>
             <div class="row">
               <button class="primary" id="usmConvert">Converter para USM</button
               ><button id="usmCancel" hidden>Cancelar</button><button id="usmDownload" hidden>Baixar USM</button>

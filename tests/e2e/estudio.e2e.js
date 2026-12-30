@@ -274,6 +274,33 @@ describe('conversor USM', { concurrency: true }, () => {
       });
       await status('cancelada');
       assert.equal(await page.evaluate(() => document.getElementById('f_sa').files.length), 0);
+      // Duas cenas com enquadramentos próprios; a prévia muda com o zoom.
+      const frames = () =>
+        page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const pixel = () =>
+        page.evaluate(() => [...document.getElementById('usmFrame').getContext('2d').getImageData(426, 60, 1, 1).data]);
+      const seek = async (t) => {
+        await page.evaluate(
+          (t) =>
+            new Promise((done) => {
+              const v = document.getElementById('usmPreview');
+              v.addEventListener('seeked', done, { once: true });
+              v.currentTime = t;
+            }),
+          t,
+        );
+        await frames();
+      };
+      await seek(0.25);
+      await page.click('#usmAddScene');
+      assert.equal(await page.locator('#usmScenes button').count(), 2);
+      assert.notDeepEqual(await pixel(), [0, 0, 0, 255]);
+      await page.selectOption('#usmBackground', 'black');
+      await page.fill('#usmZoom', '0');
+      await frames();
+      assert.deepEqual(await pixel(), [0, 0, 0, 255]);
+      await seek(0.1);
+      assert.equal(await page.inputValue('#usmZoom'), '100');
       await page.fill('#usmEnd', '0.5');
       await page.click('#usmConvert');
       await status('pronto|Falha');

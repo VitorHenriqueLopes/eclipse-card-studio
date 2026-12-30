@@ -1,5 +1,5 @@
 import { convertToUsm } from '../animation/convert.js';
-import { outputSize } from '../animation/framing.js';
+import { drawFrame, outputSize, sceneIndexAt } from '../animation/framing.js';
 import { lastImpact, placeImpact } from '../animation/timing.js';
 import { inspectMedia } from '../audio/inspect.js';
 import { studio } from '../core/state.js';
@@ -15,27 +15,72 @@ const report = (text, ok = true) => {
 };
 const source = () => $('usmFile').files[0] || studio.media[val('usmSlot')];
 let previewed = null,
-  previewUrl = null;
-const position = (id) => num(id) / 100;
-// A prévia usa o mesmo enquadramento da conversão: object-position equivale à posição do corte.
+  previewUrl = null,
+  scenes = [{ time: 0, x: 0.5, y: 0.5, zoom: 1 }],
+  drawing = 0;
+const video = $('usmPreview'),
+  screen = $('usmFrame').getContext('2d'),
+  small = document.createElement('canvas').getContext('2d');
+const current = () => scenes[sceneIndexAt(scenes, video.currentTime || 0)];
+function draw() {
+  drawing = 0;
+  if (video.readyState < 2) return;
+  const size = { width: video.videoWidth, height: video.videoHeight },
+    [w, h] = outputSize(val('usmSize'), val('usmSlot'), size),
+    canvas = screen.canvas;
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+    small.canvas.width = 32;
+    small.canvas.height = Math.round((32 * h) / w);
+  }
+  drawFrame(screen, video, size, current(), val('usmBackground'), small);
+  showScene();
+  if (!video.paused && !video.ended) drawing = requestAnimationFrame(draw);
+}
+const redraw = () => {
+  if (!drawing) drawing = requestAnimationFrame(draw);
+};
+// Os controles sempre editam a cena em que o vídeo está parado.
+function showScene() {
+  const scene = current(),
+    index = scenes.indexOf(scene);
+  for (const [id, key] of [
+    ['usmZoom', 'zoom'],
+    ['usmX', 'x'],
+    ['usmY', 'y'],
+  ])
+    $(id).value = Math.round(scene[key] * 100);
+  $('usmRemoveScene').disabled = !index;
+  [...$('usmScenes').children].forEach((b, i) => b.setAttribute('aria-pressed', i === index));
+}
+function listScenes() {
+  $('usmScenes').replaceChildren(
+    ...scenes.map((s, i) => {
+      const b = document.createElement('button');
+      b.textContent = `Cena ${i + 1} · ${s.time.toFixed(2)} s`;
+      b.onclick = () => {
+        video.pause();
+        video.currentTime = s.time;
+      };
+      return b;
+    }),
+  );
+  showScene();
+}
 function preview() {
-  const video = $('usmPreview'),
-    f = source();
+  const f = source();
   if (f !== previewed) {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     previewed = f;
     previewUrl = f ? URL.createObjectURL(f) : null;
+    scenes = [{ time: 0, x: 0.5, y: 0.5, zoom: 1 }];
     if (f) video.src = previewUrl;
     else video.removeAttribute('src');
   }
-  video.hidden = !f;
-  const contain = val('usmFit') === 'contain';
-  $('usmX').disabled = $('usmY').disabled = contain;
-  if (!video.videoWidth) return;
-  const [w, h] = outputSize(val('usmSize'), val('usmSlot'), { width: video.videoWidth, height: video.videoHeight });
-  video.style.aspectRatio = w + ' / ' + h;
-  video.style.objectFit = contain ? 'contain' : 'cover';
-  video.style.objectPosition = contain ? 'center' : `${num('usmX')}% ${num('usmY')}%`;
+  $('usmFraming').hidden = !f;
+  listScenes();
+  redraw();
 }
 function refresh() {
   preview();
@@ -88,14 +133,14 @@ $('usmConvert').onclick = async () => {
         codec: val('usmCodec'),
         slot,
         size: val('usmSize'),
-        fit: val('usmFit'),
-        x: position('usmX'),
-        y: position('usmY'),
+        scenes,
+        background: val('usmBackground'),
         fps: num('usmFps'),
         bitrate,
         start,
         end: num('usmEnd'),
         audio: $('usmAudio').checked,
+        normalize: $('usmNormalize').checked,
       },
       { signal: controller.signal, onProgress: (p) => ($('usmProgress').value = p) },
     );
@@ -121,7 +166,25 @@ $('usmConvert').onclick = async () => {
 $('usmCancel').onclick = () => controller?.abort();
 $('usmDownload').onclick = () => result && download(result, result.name);
 $('usmSlot').onchange = $('usmFile').onchange = refresh;
-$('usmPreview').onloadedmetadata = $('usmSize').onchange = $('usmFit').onchange = preview;
-$('usmX').oninput = $('usmY').oninput = preview;
+$('usmSize').onchange = $('usmBackground').onchange = redraw;
+video.onloadeddata = video.onseeked = video.onplay = redraw;
+$('usmX').oninput =
+  $('usmY').oninput =
+  $('usmZoom').oninput =
+    () => {
+      Object.assign(current(), { x: num('usmX') / 100, y: num('usmY') / 100, zoom: num('usmZoom') / 100 });
+      redraw();
+    };
+$('usmAddScene').onclick = () => {
+  const time = Math.round(video.currentTime * 1000) / 1000;
+  if (scenes.some((s) => Math.abs(s.time - time) < 0.02)) return;
+  scenes = [...scenes, { ...current(), time }].sort((a, b) => a.time - b.time);
+  listScenes();
+};
+$('usmRemoveScene').onclick = () => {
+  scenes = scenes.filter((s, i) => !i || s !== current());
+  listScenes();
+  redraw();
+};
 document.querySelector('[data-page=usm]').addEventListener('click', refresh);
 refresh();

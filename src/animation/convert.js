@@ -1,7 +1,7 @@
 // Conversão local de vídeo para USM: decodifica, redimensiona e reencoda no navegador (WebCodecs).
 import { encodeAdxChannels } from '../audio/adx.js';
 import { buildUsm } from '../exporters/usm.js';
-import { coverCrop, outputSize } from './framing.js';
+import { drawFrame, outputSize, sceneIndexAt } from './framing.js';
 
 const AUDIO_RATE = 48000;
 
@@ -72,7 +72,7 @@ function withDelimiter(data) {
   return out;
 }
 
-async function extractAudio(file, start, seconds) {
+async function extractAudio(file, start, seconds, normalize) {
   const context = new OfflineAudioContext(2, Math.max(1, Math.round(seconds * AUDIO_RATE)), AUDIO_RATE);
   let decoded;
   try {
@@ -84,22 +84,30 @@ async function extractAudio(file, start, seconds) {
   source.buffer = decoded;
   source.connect(context.destination);
   source.start(0, start);
-  const out = await context.startRendering();
+  const out = await context.startRendering(),
+    channels = [out.getChannelData(0), out.getChannelData(1)];
+  if (normalize) {
+    let peak = 0;
+    for (const c of channels) for (const v of c) peak = Math.max(peak, Math.abs(v));
+    // Até 20×, para não transformar um trecho quase mudo em chiado.
+    const gain = peak ? Math.min(20, 0.89 / peak) : 1;
+    for (const c of channels) for (let i = 0; i < c.length; i++) c[i] *= gain;
+  }
   return {
-    adx: encodeAdxChannels([out.getChannelData(0), out.getChannelData(1)], AUDIO_RATE),
+    adx: encodeAdxChannels(channels, AUDIO_RATE),
     rate: AUDIO_RATE,
     channels: 2,
     samples: out.length,
   };
 }
 
-// options: { name, slot, codec, size (ver outputSize), fit ('cover' ou 'contain'), x, y, fps, bitrate (0 = automática),
-//   start, end (0 = fim), audio }
+// options: { name, slot, codec, size (ver outputSize), scenes ([{ time, x, y, zoom }]), background ('blur' ou
+//   'black'), fps, bitrate (0 = automática), start, end (0 = fim), audio, normalize }
 export async function convertToUsm(file, options, { signal, onProgress = () => {} } = {}) {
   const video = await probeVideo(file);
   let encoder;
   try {
-    const { codec, fps } = options,
+    const { codec, fps, scenes = [{ time: 0 }] } = options,
       [width, height] = outputSize(options.size, options.slot, video),
       // Automática: um pouco acima da origem, para compensar a segunda compressão, e proporcional ao novo tamanho.
       share = Math.min(1, (width * height) / (video.width * video.height)),
@@ -125,20 +133,17 @@ export async function convertToUsm(file, options, { signal, onProgress = () => {
     });
     encoder.configure(config);
     const times = Array.from({ length: total }, (_, i) => video.first + start + (i + 0.5) / fps);
-    const sink = new video.CanvasSink(video.track, {
-      width,
-      height,
-      poolSize: 2,
-      ...(options.fit === 'contain'
-        ? { fit: 'contain' }
-        : { fit: 'fill', crop: coverCrop(video, [width, height], options.x, options.y) }),
-    });
+    const sink = new video.CanvasSink(video.track, { poolSize: 2 });
+    const screen = new OffscreenCanvas(width, height).getContext('2d'),
+      small = new OffscreenCanvas(32, Math.round((32 * height) / width)).getContext('2d');
     let i = 0;
     for await (const item of sink.canvasesAtTimestamps(times)) {
       signal?.throwIfAborted();
       if (failure) throw failure;
       if (!item) throw Error('Quadro ausente no vídeo.');
-      const frame = new VideoFrame(item.canvas, {
+      const scene = scenes[sceneIndexAt(scenes, start + i / fps)];
+      drawFrame(screen, item.canvas, video, scene, options.background, small);
+      const frame = new VideoFrame(screen.canvas, {
         timestamp: Math.round((i * 1e6) / fps),
         duration: Math.round(1e6 / fps),
       });
@@ -153,7 +158,7 @@ export async function convertToUsm(file, options, { signal, onProgress = () => {
     if (frames.length !== total) throw Error(`O codificador devolveu ${frames.length} de ${total} quadros.`);
     signal?.throwIfAborted();
     const seconds = total / fps;
-    const audio = options.audio ? await extractAudio(file, start, seconds) : null;
+    const audio = options.audio ? await extractAudio(file, start, seconds, options.normalize) : null;
     signal?.throwIfAborted();
     return {
       bytes: buildUsm({ name: options.name, codec, width, height, fps, frames, audio }),

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { coverCrop, outputSize } from '../../src/animation/framing.js';
+import { outputSize, placement, sceneIndexAt } from '../../src/animation/framing.js';
 import { encodeAdx, encodeAdxChannels } from '../../src/audio/adx.js';
 import { inspectMedia, usmHeaders } from '../../src/audio/inspect.js';
 import { readUtf, writeUtf } from '../../src/core/utf-table.js';
@@ -103,19 +103,21 @@ it('ADX estéreo intercala canais independentes', () => {
     expect(adx.slice(40 + i * 36, 58 + i * 36)).toEqual(left.slice(40 + i * 18, 58 + i * 18));
 });
 
-it('enquadramento: tamanho do jogo e área do corte', () => {
+it('enquadramento: tamanho do jogo, zoom, posição e cenas', () => {
   const hd = { width: 1920, height: 1080 };
   expect(outputSize('game', 'sa', hd)).toEqual([852, 1136]);
   expect(outputSize('game', 'intro', hd)).toEqual([852, 1536]);
   expect(outputSize('852x1136', 'intro', hd)).toEqual([852, 1136]);
   expect(outputSize('0', 'sa', hd)).toEqual([1920, 1080]);
   expect(outputSize('360', 'sa', hd)).toEqual([640, 360]);
-  expect(coverCrop(hd, [852, 1136])).toEqual({ left: 555, top: 0, width: 810, height: 1080 });
-  expect(coverCrop(hd, [852, 1136], 1).left).toBe(1110);
-  expect(coverCrop({ width: 1080, height: 1920 }, [852, 1136], 0, 0)).toEqual({
-    left: 0,
-    top: 0,
-    width: 1080,
-    height: 1440,
-  });
+  const screen = [852, 1136],
+    round = (p) => Object.values(p).map(Math.round);
+  expect(round(placement(hd, screen, { zoom: 0 }))).toEqual([0, 328, 852, 479]);
+  expect(round(placement(hd, screen, { zoom: 1, x: 0 })).map((n) => n + 0)).toEqual([0, 0, 2020, 1136]);
+  expect(round(placement(hd, screen, { zoom: 1, x: 1 }))[0]).toBe(-1168);
+  const half = placement(hd, screen, { zoom: 0.5, x: 1 });
+  expect(half.left + half.width).toBeCloseTo(852);
+  expect(half.top).toBeCloseTo((1136 - half.height) / 2);
+  const scenes = [{ time: 0 }, { time: 2.5 }, { time: 4 }];
+  expect([-1, 0, 2.49, 2.5, 3.9, 99].map((t) => sceneIndexAt(scenes, t))).toEqual([0, 0, 0, 1, 1, 2]);
 });
