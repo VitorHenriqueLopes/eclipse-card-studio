@@ -26,6 +26,11 @@
   cujo `increase_rate` é 550 mais o ATK temporário (396: +318% = 868; 397: +600% = 1150; 395: +1000% = 1550). O script fica em
   `lua/ab_script/ultimate_special/ut<ID>.lua`. Os 134 scripts do jogo consultados usam `dealDamage`, `_IS_DODGE_` e
   `_IS_SKIP_`. O nosso repete o do Super Attack, que já rodou no jogo; a Active em si ainda não foi testada. Só atinge um inimigo.
+- **Ordem do buff da Active:** não há fonte que confirme se o ATK por turnos (`active_skills`) vale antes do `dealDamage` da
+  própria Active. O garantido é o `increase_rate`. Para um buff de +100% valer no golpe, use (550 + temporário) × 2 − 550. Se o
+  jogo também aplicar o buff antes, o golpe sai mais forte que o previsto.
+- **Miniaturas do jogo** são recortes com fundo transparente em 250×250 (área de 46–203 × 15–213 nas duas medidas), e o retrato
+  circular também.
 - **Arte animada do card:** 53 cards do jogo têm só um USM em `character/card_bg/<id>/card_<id>.usm`: 852×1136, 30 FPS, AV1,
   sem áudio, de 10 a 25 s. Outros 225 usam LWF. Nos dois casos `cards.bg_effect_id` traz o ID da pasta. O estúdio aceita um
   USM pronto ou convertido; a versão em VP9 ainda não foi testada no jogo.
