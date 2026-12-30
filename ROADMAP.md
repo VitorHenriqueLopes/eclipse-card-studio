@@ -15,7 +15,7 @@ JSON, SQL, ZIP, importação de recursos, Animation Studio básico, inspeção d
 
 Detalhes em [docs/PLANO-2.1.md](docs/PLANO-2.1.md).
 
-1. Correções herdadas e marcação de impacto
+1. Correções herdadas (marcação de impacto concluída na 2.0.1)
 2. Export Validator
 3. Animation Studio Pro
 4. Audio Studio Pro

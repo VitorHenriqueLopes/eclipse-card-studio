@@ -4,10 +4,9 @@ Cada etapa é um PR com testes e pode ser entregue sozinha.
 
 ## 1. Correções (2.0.1)
 
-Explicar por que "Entrada" não aceita impacto e abrir em um ataque; usar a duração real do vídeo; limitar ou avisar
-impacto fora do fim; entrada manual do tempo. Avisar perdas na importação de JSON. Decidir o ID da view da Active.
-
-**Pronto quando:** marcar em qualquer ponto do vídeo resulta em valor que a validação aceita.
+- [x] Marcação de impacto: marcar em qualquer ponto do vídeo resulta em valor que a validação aceita.
+- [ ] Avisar perdas na importação de JSON.
+- [ ] Decidir o ID da view da Active Skill (muda um ID exportado).
 
 ## 2. Export Validator
 

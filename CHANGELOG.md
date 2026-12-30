@@ -2,6 +2,24 @@
 
 Formato baseado em Keep a Changelog; versões seguem SemVer.
 
+## [2.0.1] - não lançada
+
+### Corrigido
+
+- Marcação de impacto: a barra cobre o vídeo inteiro, mesmo quando a duração configurada é menor, e indica o fim
+  exportado.
+- Marcar além da duração configurada estende a duração até a do vídeo, com aviso. O impacto fica sempre ao menos um
+  quadro antes do fim.
+- "Usar duração do vídeo" reposiciona um impacto que ficaria fora e mantém milésimos.
+- Sem vídeo, ou com um que o navegador não abre, a barra continua posicionando e marcando.
+
+### Alterado
+
+- O Animation Studio abre no Super Attack de 12 Ki e explica por que Entrada e Active Skill não têm impacto.
+- Campo para digitar o impacto na própria timeline.
+
+SQL, Lua e ZIP de um mesmo projeto continuam idênticos aos da v2.0.
+
 ## [2.0.0] - 2026-12-30
 
 Tag `v2.0.0-recovered`. Recuperação da versão 2.0, sem mudança de comportamento.
