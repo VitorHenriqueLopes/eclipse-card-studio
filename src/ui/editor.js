@@ -122,7 +122,8 @@ for (const [key, lab, sec, impact, turn, atk, def] of [
 }
 const imageSlots = [
   ['art', 'Arte principal (obrigatório)'],
-  ['thumb', 'Retrato da miniatura (opcional)'],
+  ['thumb', 'Retrato da miniatura (opcional; PNG recortado, sem fundo)'],
+  ['circle', 'Retrato circular (opcional; sem ele, usa a miniatura)'],
   ['bg', 'Fundo do card (opcional)'],
   ['cutin', 'Arte horizontal da passiva (opcional)'],
   ['effect', 'Camada de efeito do LR (opcional)'],

@@ -20,7 +20,7 @@ async function exportZip() {
       portrait = file('thumb') || art;
     const artP = await imgCanvas(art, 426, 568),
       thumb = await imgCanvas(portrait, 250, 250, { fit: 'cover', slot: [45, 14, 159, 201] }),
-      circle = await imgCanvas(portrait, 196, 196, { fit: 'cover' }),
+      circle = await imgCanvas(file('circle') || portrait, 196, 196, { fit: 'cover' }),
       cutin = await imgCanvas(file('cutin') || art, 852, 266, { fit: 'cover', slot: [180, 0, 596, 266] }),
       panel = await imgCanvas(file('panel'), 1024, 512, { blank: !file('panel') }),
       effect = file('effect') ? await imgCanvas(file('effect'), 426, 568, { fit: 'cover' }) : null,

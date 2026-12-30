@@ -99,7 +99,7 @@ describe('estúdio', { concurrency: true }, () => {
     const s = await open('build');
     await s.importJson(synthetic());
     await fillAssets(s.page);
-    for (const k of ['effect', 'piece', 'panel'])
+    for (const k of ['effect', 'piece', 'panel', 'circle'])
       await s.page.setInputFiles('#f_' + k, { name: k + '.png', mimeType: 'image/png', buffer: png1x1() });
     await s.page.setInputFiles('#f_cardbg', f('arte.usm', fakeUsm(['@SFV'])));
     const zip = await s.save('#export'),
