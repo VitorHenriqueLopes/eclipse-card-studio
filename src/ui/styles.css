@@ -489,6 +489,17 @@ label {
 #usmProgress {
   max-width: 100%;
 }
+#usmPreview {
+  display: block;
+  height: 360px;
+  max-width: 100%;
+  margin: 14px 0;
+  background: #000;
+  border-radius: 8px;
+}
+#usmPreview[hidden] {
+  display: none;
+}
 #usmProgress {
   width: 100%;
   margin: 14px 0;

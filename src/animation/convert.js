@@ -1,8 +1,8 @@
 // Conversão local de vídeo para USM: decodifica, redimensiona e reencoda no navegador (WebCodecs).
 import { encodeAdxChannels } from '../audio/adx.js';
 import { buildUsm } from '../exporters/usm.js';
+import { coverCrop, outputSize } from './framing.js';
 
-const even = (n) => Math.max(2, Math.round(n / 2) * 2);
 const AUDIO_RATE = 48000;
 
 // Menor nível H.264 que comporta o vídeo, no perfil Main (sem B-frames na configuração em tempo real).
@@ -20,7 +20,11 @@ function h264Config(width, height, fps, bitrate) {
 async function pickEncoder(codec, width, height, fps, bitrate) {
   if (typeof VideoEncoder === 'undefined')
     throw Error('Este navegador não codifica vídeo. Use Chrome ou Edge atualizado.');
-  const names = codec === 'vp9' ? ['vp09.00.41.08', 'vp09.00.10.08'] : h264Config(width, height, fps, bitrate);
+  const names = {
+    vp9: ['vp09.00.41.08', 'vp09.00.10.08'],
+    av1: ['av01.0.08M.08', 'av01.0.12M.08'],
+    h264: h264Config(width, height, fps, bitrate),
+  }[codec];
   for (const name of names)
     for (const hardwareAcceleration of ['prefer-software', 'no-preference']) {
       const config = {
@@ -59,6 +63,15 @@ export async function probeVideo(file) {
   };
 }
 
+// No jogo, cada quadro AV1 começa com um delimitador temporal, que o navegador pode omitir.
+function withDelimiter(data) {
+  if (data[0] === 0x12 && data[1] === 0) return data;
+  const out = new Uint8Array(data.length + 2);
+  out[0] = 0x12;
+  out.set(data, 2);
+  return out;
+}
+
 async function extractAudio(file, start, seconds) {
   const context = new OfflineAudioContext(2, Math.max(1, Math.round(seconds * AUDIO_RATE)), AUDIO_RATE);
   let decoded;
@@ -80,20 +93,22 @@ async function extractAudio(file, start, seconds) {
   };
 }
 
-// options: { name, codec, height (0 = original), fps, bitrate (0 = automática), start, end (0 = fim), audio }
+// options: { name, slot, codec, size (ver outputSize), fit ('cover' ou 'contain'), x, y, fps, bitrate (0 = automática),
+//   start, end (0 = fim), audio }
 export async function convertToUsm(file, options, { signal, onProgress = () => {} } = {}) {
   const video = await probeVideo(file);
   let encoder;
   try {
     const { codec, fps } = options,
-      // Automática: um pouco acima da origem, para compensar a segunda compressão.
-      bitrate = options.bitrate || Math.round(Math.min(12e6, Math.max(1e6, ((file.size * 8) / video.duration) * 1.25))),
+      [width, height] = outputSize(options.size, options.slot, video),
+      // Automática: um pouco acima da origem, para compensar a segunda compressão, e proporcional ao novo tamanho.
+      share = Math.min(1, (width * height) / (video.width * video.height)),
+      bitrate =
+        options.bitrate || Math.round(Math.min(12e6, Math.max(5e6, ((file.size * 8) / video.duration) * 1.25 * share))),
       start = Math.max(0, options.start || 0),
       end = Math.min(options.end || video.duration, video.duration),
       total = Math.round((end - start) * fps);
     if (!(end > start) || total < 1) throw Error('O corte precisa terminar depois do início.');
-    const height = even(options.height || video.height),
-      width = even(options.height ? (video.width * options.height) / video.height : video.width);
     const config = await pickEncoder(codec, width, height, fps, bitrate);
     const frames = [];
     let failure = null,
@@ -104,13 +119,20 @@ export async function convertToUsm(file, options, { signal, onProgress = () => {
         previous = packet.timestamp;
         const data = new Uint8Array(packet.byteLength);
         packet.copyTo(data);
-        frames.push({ data, key: packet.type === 'key' });
+        frames.push({ data: codec === 'av1' ? withDelimiter(data) : data, key: packet.type === 'key' });
       },
       error: (e) => (failure ??= e),
     });
     encoder.configure(config);
     const times = Array.from({ length: total }, (_, i) => video.first + start + (i + 0.5) / fps);
-    const sink = new video.CanvasSink(video.track, { width, height, fit: 'fill', poolSize: 2 });
+    const sink = new video.CanvasSink(video.track, {
+      width,
+      height,
+      poolSize: 2,
+      ...(options.fit === 'contain'
+        ? { fit: 'contain' }
+        : { fit: 'fill', crop: coverCrop(video, [width, height], options.x, options.y) }),
+    });
     let i = 0;
     for await (const item of sink.canvasesAtTimestamps(times)) {
       signal?.throwIfAborted();
@@ -120,7 +142,7 @@ export async function convertToUsm(file, options, { signal, onProgress = () => {
         timestamp: Math.round((i * 1e6) / fps),
         duration: Math.round(1e6 / fps),
       });
-      encoder.encode(frame, { keyFrame: i % Math.round(fps) === 0 });
+      encoder.encode(frame, { keyFrame: i % Math.round(fps * 2) === 0 });
       frame.close();
       i++;
       while (encoder.encodeQueueSize > 4) await new Promise((r) => setTimeout(r, 2));

@@ -1,4 +1,5 @@
 import { convertToUsm } from '../animation/convert.js';
+import { outputSize } from '../animation/framing.js';
 import { lastImpact, placeImpact } from '../animation/timing.js';
 import { inspectMedia } from '../audio/inspect.js';
 import { studio } from '../core/state.js';
@@ -13,7 +14,31 @@ const report = (text, ok = true) => {
   $('usmStatus').className = 'status ' + (ok ? 'ok' : 'err');
 };
 const source = () => $('usmFile').files[0] || studio.media[val('usmSlot')];
+let previewed = null,
+  previewUrl = null;
+const position = (id) => num(id) / 100;
+// A prévia usa o mesmo enquadramento da conversão: object-position equivale à posição do corte.
+function preview() {
+  const video = $('usmPreview'),
+    f = source();
+  if (f !== previewed) {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewed = f;
+    previewUrl = f ? URL.createObjectURL(f) : null;
+    if (f) video.src = previewUrl;
+    else video.removeAttribute('src');
+  }
+  video.hidden = !f;
+  const contain = val('usmFit') === 'contain';
+  $('usmX').disabled = $('usmY').disabled = contain;
+  if (!video.videoWidth) return;
+  const [w, h] = outputSize(val('usmSize'), val('usmSlot'), { width: video.videoWidth, height: video.videoHeight });
+  video.style.aspectRatio = w + ' / ' + h;
+  video.style.objectFit = contain ? 'contain' : 'cover';
+  video.style.objectPosition = contain ? 'center' : `${num('usmX')}% ${num('usmY')}%`;
+}
 function refresh() {
+  preview();
   const f = source();
   $('usmSource').textContent = f
     ? 'Vídeo de origem: ' + f.name
@@ -61,7 +86,11 @@ $('usmConvert').onclick = async () => {
       {
         name,
         codec: val('usmCodec'),
-        height: num('usmHeight'),
+        slot,
+        size: val('usmSize'),
+        fit: val('usmFit'),
+        x: position('usmX'),
+        y: position('usmY'),
         fps: num('usmFps'),
         bitrate,
         start,
@@ -92,5 +121,7 @@ $('usmConvert').onclick = async () => {
 $('usmCancel').onclick = () => controller?.abort();
 $('usmDownload').onclick = () => result && download(result, result.name);
 $('usmSlot').onchange = $('usmFile').onchange = refresh;
+$('usmPreview').onloadedmetadata = $('usmSize').onchange = $('usmFit').onchange = preview;
+$('usmX').oninput = $('usmY').oninput = preview;
 document.querySelector('[data-page=usm]').addEventListener('click', refresh);
 refresh();

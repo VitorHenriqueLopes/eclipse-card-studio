@@ -288,9 +288,9 @@
           <p class="muted">Converta seus vídeos MP4 ou WebM para o formato das cinemáticas, neste computador.</p>
           <div class="panel">
             <p class="muted">
-              <strong>Experimental.</strong> O arquivo gerado é um USM real, mas ainda não foi testado no jogo. Se um
-              codec não funcionar, tente o outro. Para saber o que o jogo usa, abra um USM que já funcione em
-              "Laboratório de áudio → Inspecionar arquivos".
+              <strong>Experimental.</strong> Codec, tamanho e FPS seguem os vídeos do próprio jogo, mas o resultado
+              ainda não foi testado nele. Os vídeos do jogo são verticais: use a prévia para escolher a parte que
+              aparece.
             </p>
             <div class="fields">
               <label
@@ -304,12 +304,16 @@
               <label>Outro vídeo (opcional)<input id="usmFile" type="file" accept="video/mp4,video/webm" /></label>
               <label
                 >Codec<select id="usmCodec">
-                  <option value="h264">H.264</option>
-                  <option value="vp9">VP9</option>
+                  <option value="vp9">VP9 (usado no jogo)</option>
+                  <option value="av1">AV1 (usado no jogo)</option>
+                  <option value="h264">H.264 (não visto no jogo)</option>
                 </select></label
               >
               <label
-                >Resolução<select id="usmHeight">
+                >Tamanho<select id="usmSize">
+                  <option value="game">Padrão do jogo para a cinemática</option>
+                  <option value="852x1136">852×1136</option>
+                  <option value="852x1536">852×1536</option>
                   <option value="0">Original</option>
                   <option value="1080">1080p</option>
                   <option value="720">720p</option>
@@ -317,6 +321,14 @@
                   <option value="360">360p</option>
                 </select></label
               >
+              <label
+                >Enquadramento<select id="usmFit">
+                  <option value="cover">Preencher a tela, cortando as sobras</option>
+                  <option value="contain">Mostrar tudo, com faixas pretas</option>
+                </select></label
+              >
+              <label>Posição horizontal do corte<input id="usmX" type="range" min="0" max="100" value="50" /></label>
+              <label>Posição vertical do corte<input id="usmY" type="range" min="0" max="100" value="50" /></label>
               <label
                 >Quadros por segundo<select id="usmFps">
                   <option value="30">30</option>
@@ -336,9 +348,11 @@
               <label>Fim (s, vazio = até o final)<input id="usmEnd" type="number" min="0" step=".01" /></label>
             </div>
             <label class="inline" style="margin: 14px 0"
-              ><input id="usmAudio" type="checkbox" checked /> Manter o áudio do vídeo (ADX estéreo, 48 kHz)</label
+              ><input id="usmAudio" type="checkbox" /> Incluir o áudio do vídeo no USM (os vídeos do jogo não têm; pode
+              não tocar)</label
             >
             <p id="usmSource" class="muted"></p>
+            <video id="usmPreview" controls muted playsinline preload="auto" hidden></video>
             <div class="row">
               <button class="primary" id="usmConvert">Converter para USM</button
               ><button id="usmCancel" hidden>Cancelar</button><button id="usmDownload" hidden>Baixar USM</button>

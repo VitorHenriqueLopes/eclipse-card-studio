@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { coverCrop, outputSize } from '../../src/animation/framing.js';
 import { encodeAdx, encodeAdxChannels } from '../../src/audio/adx.js';
 import { inspectMedia, usmHeaders } from '../../src/audio/inspect.js';
 import { readUtf, writeUtf } from '../../src/core/utf-table.js';
@@ -52,7 +53,7 @@ it('@UTF: ida e volta, com colunas constantes e negativas', () => {
   ]);
 });
 
-it.each(['h264', 'vp9'])('USM %s: cabeçalhos, blocos e tabela de busca', (codec) => {
+it.each(['h264', 'vp9', 'av1'])('USM %s: cabeçalhos, blocos e tabela de busca', (codec) => {
   const b = build(codec),
     all = chunks(b),
     of = (tag, type) => all.filter((c) => c.tag === tag && c.type === type);
@@ -62,17 +63,29 @@ it.each(['h264', 'vp9'])('USM %s: cabeçalhos, blocos e tabela de busca', (codec
   expect(streams.map((r) => r.filesize)[0]).toBe(b.length);
   expect(streams.map((r) => r.stmid)).toEqual([0, 0x40534656, 0x40534641]);
   const { video, audio: tracks } = usmHeaders(b);
-  expect(video).toMatchObject({ width: 640, height: 360, total_frames: COUNT, mpeg_codec: codec === 'h264' ? 5 : 9 });
+  expect(video).toMatchObject({
+    width: 640,
+    height: 360,
+    total_frames: COUNT,
+    mpeg_codec: { h264: 5, vp9: 9, av1: 10 }[codec],
+  });
   expect(tracks).toHaveLength(1);
   const pictures = of('@SFV', 0);
   expect(pictures).toHaveLength(COUNT);
   expect(join(of('@SFA', 0))).toEqual(adx);
   if (codec === 'h264') expect(pictures.map((c) => c.data)).toEqual(frames.map((f) => f.data));
-  else expect(String.fromCharCode(...pictures[0].data.subarray(0, 4))).toBe('DKIF');
+  else
+    expect(String.fromCharCode(...pictures[0].data.subarray(0, 12)).replace(/[^A-Z0-9]/g, '')).toBe(
+      codec === 'vp9' ? 'DKIFVP90' : 'DKIFAV01',
+    );
   const seek = readUtf(of('@SFV', 3)[0].data).rows;
   expect(seek.map((r) => r.ofs_frmid)).toEqual([0, 30, 60]);
   for (const r of seek)
-    expect(all.find((c) => c.at === r.ofs_byte)).toMatchObject({ tag: '@SFV', type: 0, time: r.ofs_frmid * 100 });
+    expect(all.find((c) => c.at === r.ofs_byte)).toMatchObject({
+      tag: '@SFV',
+      type: 0,
+      time: Math.floor(r.ofs_frmid * 99.9 + 1e-6),
+    });
   expect(inspectMedia(b)).toContain('640×360 · 30 FPS · 65 quadros');
 });
 
@@ -88,4 +101,21 @@ it('ADX estéreo intercala canais independentes', () => {
   expect(adx[7]).toBe(2);
   for (let i = 0; i < 50; i++)
     expect(adx.slice(40 + i * 36, 58 + i * 36)).toEqual(left.slice(40 + i * 18, 58 + i * 18));
+});
+
+it('enquadramento: tamanho do jogo e área do corte', () => {
+  const hd = { width: 1920, height: 1080 };
+  expect(outputSize('game', 'sa', hd)).toEqual([852, 1136]);
+  expect(outputSize('game', 'intro', hd)).toEqual([852, 1536]);
+  expect(outputSize('852x1136', 'intro', hd)).toEqual([852, 1136]);
+  expect(outputSize('0', 'sa', hd)).toEqual([1920, 1080]);
+  expect(outputSize('360', 'sa', hd)).toEqual([640, 360]);
+  expect(coverCrop(hd, [852, 1136])).toEqual({ left: 555, top: 0, width: 810, height: 1080 });
+  expect(coverCrop(hd, [852, 1136], 1).left).toBe(1110);
+  expect(coverCrop({ width: 1080, height: 1920 }, [852, 1136], 0, 0)).toEqual({
+    left: 0,
+    top: 0,
+    width: 1080,
+    height: 1440,
+  });
 });

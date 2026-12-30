@@ -251,7 +251,7 @@ describe('mídia de prévia', { concurrency: true }, () => {
 });
 
 describe('conversor USM', { concurrency: true }, () => {
-  for (const codec of ['h264', 'vp9'])
+  for (const codec of ['h264', 'vp9', 'av1'])
     it(`converte o vídeo sintético em ${codec} e coloca no card`, async () => {
       const s = await open('build');
       const { page } = s;
@@ -264,7 +264,9 @@ describe('conversor USM', { concurrency: true }, () => {
       assert.ok(await page.isDisabled('#usmConvert'));
       const mp4 = await readFile(new URL('../fixtures/sintetico.mp4', import.meta.url));
       await page.setInputFiles('#usmFile', { name: 'v.mp4', mimeType: 'video/mp4', buffer: mp4 });
+      assert.equal(await page.inputValue('#usmCodec'), 'vp9');
       await page.selectOption('#usmCodec', codec);
+      await page.check('#usmAudio');
       // Cancelar não altera o card.
       await page.evaluate(() => {
         document.getElementById('usmConvert').click();
@@ -276,7 +278,7 @@ describe('conversor USM', { concurrency: true }, () => {
       await page.click('#usmConvert');
       await status('pronto|Falha');
       const text = await page.textContent('#usmStatus');
-      assert.match(text, codec === 'h264' ? /H\.264 · 160×90/ : /VP9 · 160×90/);
+      assert.match(text, new RegExp({ h264: 'H\\.264', vp9: 'VP9', av1: 'AV1' }[codec] + ' · 852×1136'));
       assert.match(text, /30 FPS · 15 quadros · 0\.50 s/);
       assert.match(text, /ADX · 48000 Hz · 2 canal/);
       assert.equal(await page.inputValue('#saSeconds'), '0.5');

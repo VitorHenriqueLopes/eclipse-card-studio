@@ -1,6 +1,6 @@
 import { readUtf } from '../core/utf-table.js';
 
-const VIDEO_CODECS = { 1: 'MPEG-1 (Sofdec.Prime)', 5: 'H.264', 9: 'VP9' },
+const VIDEO_CODECS = { 1: 'MPEG-1 (Sofdec.Prime)', 5: 'H.264', 9: 'VP9', 10: 'AV1' },
   AUDIO_CODECS = { 2: 'ADX', 4: 'HCA' };
 // Lê os cabeçalhos @UTF de um USM: é assim que se descobre o que o jogo realmente usa.
 export function usmHeaders(a) {

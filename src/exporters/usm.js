@@ -10,8 +10,11 @@ const VIDEO = '@SFV',
   METADATA = 3;
 export const CODECS = {
   h264: { id: 5, dcprec: 11, version: 0, extension: 'h264' },
-  vp9: { id: 9, dcprec: 0, version: 0x1000200, extension: 'ivf' },
+  vp9: { id: 9, dcprec: 0, version: 0x1000200, extension: 'ivf', fourcc: 'VP90' },
+  av1: { id: 10, dcprec: 0, version: 0x1000200, extension: 'ivf', fourcc: 'AV01' },
 };
+// Marcação de tempo observada nos USM do jogo: centésimos de quadro, com passo de 99,9.
+const frameTime = (i) => Math.floor((i * 999) / 10);
 const ascii = (s) => new TextEncoder().encode(s),
   align = (n) => Math.ceil(n / 32) * 32;
 
@@ -32,8 +35,8 @@ function chunk(tag, type, payload, { time = 0, rate = 30, minimum = 0 } = {}) {
 const sectionEnd = (tag, label) =>
   chunk(tag, SECTION_END, ascii(`#${label} END   `.padEnd(16) + '='.repeat(15) + '\0'));
 
-// VP9 trafega com os cabeçalhos do contêiner IVF.
-function ivf(frames, width, height, fps) {
+// VP9 e AV1 trafegam com os cabeçalhos do contêiner IVF.
+function ivf(fourcc, frames, width, height, fps) {
   return frames.map(({ data }, i) => {
     const lead = i ? 0 : 32,
       out = new Uint8Array(lead + 12 + data.length),
@@ -41,7 +44,7 @@ function ivf(frames, width, height, fps) {
     if (!i) {
       out.set(ascii('DKIF'));
       v.setUint16(6, 32, true);
-      out.set(ascii('VP90'), 8);
+      out.set(ascii(fourcc), 8);
       v.setUint16(12, width, true);
       v.setUint16(14, height, true);
       v.setUint32(16, fps, true);
@@ -79,7 +82,7 @@ export function buildUsm({ name, codec, width, height, fps, frames, audio = null
   if (!c) throw Error('Codec de vídeo não suportado.');
   if (!frames.length || !frames[0].key) throw Error('O vídeo precisa começar com um quadro-chave.');
   const rate = Math.round(fps * 100),
-    packets = codec === 'vp9' ? ivf(frames, width, height, fps) : frames.map((f) => f.data);
+    packets = c.fourcc ? ivf(c.fourcc, frames, width, height, fps) : frames.map((f) => f.data);
   // O fluxo ADX é fatiado para acompanhar os quadros: cabeçalho, blocos inteiros e o rodapé.
   const slices = [];
   if (audio) {
@@ -107,9 +110,9 @@ export function buildUsm({ name, codec, width, height, fps, frames, audio = null
   };
   packets.forEach((data, i) => {
     if (frames[i].key) keys.push([size, i]);
-    largest = Math.max(largest, push(chunk(VIDEO, STREAM, data, { time: i * 100, rate })));
+    largest = Math.max(largest, push(chunk(VIDEO, STREAM, data, { time: frameTime(i), rate })));
     while (s < slices.length && slices[s][0] <= i)
-      push(chunk(AUDIO, STREAM, slices[s++][1], { time: slices[s - 1][0] * 100, rate }));
+      push(chunk(AUDIO, STREAM, slices[s++][1], { time: frameTime(slices[s - 1][0]), rate }));
   });
   push(sectionEnd(VIDEO, 'CONTENTS'));
   if (audio) push(sectionEnd(AUDIO, 'CONTENTS'));
@@ -122,7 +125,7 @@ export function buildUsm({ name, codec, width, height, fps, frames, audio = null
         'VIDEO_SEEKINFO',
         [
           ['ofs_byte', 'i64'],
-          ['ofs_frmid', 'i32'],
+          ['ofs_frmid', 'u32'],
           ['num_skip', 'i16'],
           ['resv', 'i16'],
         ],
@@ -142,6 +145,12 @@ export function buildUsm({ name, codec, width, height, fps, frames, audio = null
       ['scrn_width', 'i32', 0],
       ['mpeg_dcprec', 'i8', c.dcprec],
       ['mpeg_codec', 'i8', c.id],
+      ...(codec === 'av1'
+        ? [
+            ['mpeg_profile', 'i8', 0],
+            ['mpeg_level', 'i8', 0],
+          ]
+        : []),
       ['alpha_type', 'i32', 0],
       ['total_frames', 'i32', frames.length],
       ['framerate_n', 'i32', Math.round(fps * 1000)],
