@@ -165,6 +165,7 @@ tests/fixtures/local/*
 *.acb
 *.adx
 *.mp4
+!tests/fixtures/sintetico.mp4
 *.webm
 *.wav
 *.mp3

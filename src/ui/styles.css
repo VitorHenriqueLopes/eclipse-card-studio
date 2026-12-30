@@ -176,6 +176,9 @@ textarea {
   min-height: 80px;
   resize: vertical;
 }
+label.inline {
+  flex-direction: row;
+}
 .inline {
   display: flex;
   align-items: center;
@@ -481,6 +484,48 @@ label {
 .timeline-track > #tlCursor {
   background: #fd6586;
   width: 2px;
+}
+.videoStage + .row,
+#usmProgress {
+  max-width: 100%;
+}
+.usmViews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 14px 0;
+}
+.usmViews figure {
+  margin: 0;
+  min-width: 0;
+}
+.usmViews figcaption {
+  margin-top: 6px;
+  font-size: 12px;
+}
+#usmPreview,
+#usmFrame {
+  display: block;
+  max-width: 100%;
+  background: #000;
+  border-radius: 8px;
+}
+#usmPreview {
+  width: 420px;
+}
+#usmFrame {
+  height: 420px;
+}
+#usmScenes {
+  margin: 14px 0;
+}
+#usmScenes [aria-pressed='true'] {
+  border-color: var(--accent);
+}
+#usmProgress {
+  width: 100%;
+  margin: 14px 0;
+  accent-color: var(--accent);
 }
 .simStats {
   display: grid;

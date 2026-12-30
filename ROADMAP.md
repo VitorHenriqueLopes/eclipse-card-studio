@@ -8,6 +8,7 @@ JSON, SQL, ZIP, importação de recursos, Animation Studio básico, inspeção d
 ## Experimental (sem validação no jogo)
 
 - Active Skill de suporte.
+- Conversão MP4/WebM → USM (VP9, AV1 ou H.264).
 - Codificador ADX e banco AWB (sem ACB vinculada).
 - Eventos sonoros `playSe` nas cinemáticas.
 
@@ -20,7 +21,7 @@ Detalhes em [docs/PLANO-2.1.md](docs/PLANO-2.1.md).
 3. Animation Studio Pro
 4. Audio Studio Pro
 5. LWF Studio (inspeção)
-6. USM Converter Studio
+6. USM Converter Studio (VP9 validado no jogo; falta o som)
 7. Card Art Studio (prévia)
 8. Habilidades avançadas, uma por vez
 
@@ -28,7 +29,7 @@ Detalhes em [docs/PLANO-2.1.md](docs/PLANO-2.1.md).
 
 | Item                                                             | O que falta                                                   |
 | ---------------------------------------------------------------- | ------------------------------------------------------------- |
-| MP4 → USM                                                        | Um USM aceito pelo jogo para comparar codec, e teste no jogo  |
+| Som das cinemáticas no jogo                                      | Teste do áudio ADX dentro do USM; se não tocar, gerar ACB     |
 | Geração de LWF                                                   | LWFs reais para comparação e entendimento completo do formato |
 | Geração/vinculação de ACB                                        | ACB de referência e teste no jogo                             |
 | Active ofensiva, transformação, Standby, Finish, Revival, Domain | Linhas reais do banco do jogo para cada habilidade            |
