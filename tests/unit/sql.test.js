@@ -23,6 +23,12 @@ const orphans = (db, table, col, target) =>
     .all();
 
 describe('SQL exportado', () => {
+  it('liga a arte animada só quando ela existe', () => {
+    const p = synthetic();
+    expect(makeSQL(p).sql).not.toContain('bg_effect_id');
+    const m = makeSQL({ ...p, animatedArt: true });
+    expect(load(m.sql).prepare('SELECT bg_effect_id v FROM cards').get().v).toBe(m.base);
+  });
   it('executa no SQLite sem IDs duplicados e sem referências órfãs', () => {
     const db = load(makeSQL(synthetic()).sql);
     for (const [table, col, target] of [

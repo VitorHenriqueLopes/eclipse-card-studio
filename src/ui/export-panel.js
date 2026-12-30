@@ -22,7 +22,9 @@ async function exportZip() {
       thumb = await imgCanvas(portrait, 250, 250, { fit: 'cover', slot: [45, 14, 159, 201] }),
       circle = await imgCanvas(portrait, 196, 196, { fit: 'cover' }),
       cutin = await imgCanvas(file('cutin') || art, 852, 266, { fit: 'cover', slot: [180, 0, 596, 266] }),
-      blank = await imgCanvas(null, 1024, 512, { blank: true }),
+      panel = await imgCanvas(file('panel'), 1024, 512, { blank: !file('panel') }),
+      effect = file('effect') ? await imgCanvas(file('effect'), 426, 568, { fit: 'cover' }) : null,
+      piece = file('piece') ? await imgCanvas(file('piece'), 74, 88) : null,
       bg = file('bg') ? await imgCanvas(file('bg'), 426, 568, { fit: 'cover' }) : null;
     for (const id of [m.base, m.card]) {
       const card = 'files/character/card/' + id + '/card_' + id;
@@ -30,8 +32,10 @@ async function exportZip() {
       files[card + '_circle.png'] = circle;
       files[card + '_thumb.png'] = thumb;
       files[card + '_cutin.png'] = cutin;
-      files[card + 'sp_cutin_1.png'] = blank;
+      files[card + 'sp_cutin_1.png'] = panel;
       if (bg) files[card + '_bg.png'] = bg;
+      if (effect) files[card + '_effect.png'] = effect;
+      if (piece) files[card + '_piece.png'] = piece;
       files['files/character/thumb/card_' + id + '_thumb/card_' + id + '_thumb.png'] = thumb;
       files['files/character/thumb/card_' + id + '_thumb.png'] = thumb;
     }
@@ -55,6 +59,9 @@ async function exportZip() {
           '.lua'
       ] = movieLua(k, p, m);
     }
+    // Arte animada dos LR: vídeo na pasta indicada por cards.bg_effect_id.
+    if (file('cardbg'))
+      files['files/character/card_bg/' + m.base + '/card_' + m.base + '.usm'] = await asBytes(file('cardbg'));
     status('Montando ZIP…', true);
     const blob = zipStore(files);
     download(blob, slug(p.name) + '-v' + p.version + '.zip');

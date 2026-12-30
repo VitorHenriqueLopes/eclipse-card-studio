@@ -12,6 +12,9 @@ Formato baseado em Keep a Changelog; versões seguem SemVer.
   card de teste.
 - Enquadramento por cena, com zoom, posição, fundo desfocado ou preto e prévia igual ao resultado.
 - Reforço do volume do áudio incluído no USM.
+- Arte animada do card, como nos LR do jogo: um USM em `character/card_bg/<id>/`, ligado por `cards.bg_effect_id`. Sem o
+  arquivo, o SQL continua igual ao da v2.0. Ainda não testada no jogo.
+- Camadas opcionais de LR: efeito, recorte triangular do rosto e faixa inclinada do Super Attack.
 - A inspeção de USM mostra codec, resolução, FPS, duração e áudio.
 
 ### Corrigido

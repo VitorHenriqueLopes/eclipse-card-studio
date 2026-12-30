@@ -15,6 +15,10 @@ async function fileErrors(p) {
       bad(sig !== 'CRID', 'Arquivo ' + k + ' não possui assinatura USM CRID.');
     }
   }
+  if (file('cardbg')) {
+    const sig = new TextDecoder().decode(await file('cardbg').slice(0, 4).arrayBuffer());
+    bad(sig !== 'CRID', 'A arte animada do card não possui assinatura USM CRID.');
+  }
   for (const k of ['idle', 'battle', 'sp01']) {
     const f = file(k + '_lwf'),
       png = [...$('f_' + k + '_png').files];

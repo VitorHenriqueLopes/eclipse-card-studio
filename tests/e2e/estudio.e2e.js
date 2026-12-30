@@ -71,6 +71,24 @@ async function fillAssets(page) {
 }
 
 describe('estúdio', { concurrency: true }, () => {
+  it('build: arte animada e camadas de LR entram no ZIP', async () => {
+    const s = await open('build');
+    await s.importJson(synthetic());
+    await fillAssets(s.page);
+    for (const k of ['effect', 'piece', 'panel'])
+      await s.page.setInputFiles('#f_' + k, { name: k + '.png', mimeType: 'image/png', buffer: png1x1() });
+    await s.page.setInputFiles('#f_cardbg', f('arte.usm', fakeUsm(['@SFV'])));
+    const zip = await s.save('#export'),
+      files = await readZip(new File([zip.data], 'a.zip'), true);
+    const text = await files['files/card_studio.sql'].text();
+    assert.match(text, /"bg_effect_id"/);
+    for (const name of ['card_bg/1990010/card_1990010.usm', 'card/1990010/card_1990010_effect.png'])
+      assert.ok(files['files/character/' + name], name);
+    assert.ok(files['files/character/card/1990011/card_1990011_piece.png']);
+    assert.deepEqual(s.problems, []);
+    await s.context.close();
+  });
+
   for (const target of ['recuperada', 'build']) {
     it(`${target}: JSON, SQL e ZIP`, async () => {
       const s = await open(target);
