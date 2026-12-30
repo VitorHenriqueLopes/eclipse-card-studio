@@ -22,6 +22,18 @@
 - **USM convertido:** VP9 sem áudio rodou no jogo em um card de teste (entrada, 12 e 18 Ki); AV1 ainda não foi testado. Os cabeçalhos de 65 USM do jogo mostram AV1 (40) e VP9 (25), sempre a
   30 FPS e sem áudio, em 852×1136 (maioria dos Super Attacks) ou 852×1536 (entradas e Active Skills). O conversor segue
   esses valores. Nenhum H.264 foi visto, e o áudio ADX incluído pode não tocar. Requer Chrome ou Edge.
+- **Active Skill de ataque:** segue o banco do jogo: `active_skill_sets.ultimate_special_id` aponta para `ultimate_specials`,
+  cujo `increase_rate` é 550 mais o ATK temporário (396: +318% = 868; 397: +600% = 1150; 395: +1000% = 1550). O script fica em
+  `lua/ab_script/ultimate_special/ut<ID>.lua`. Os 134 scripts do jogo consultados usam `dealDamage`, `_IS_DODGE_` e
+  `_IS_SKIP_`. O nosso repete o do Super Attack, que já rodou no jogo; a Active em si ainda não foi testada. Só atinge um inimigo.
+- **Vídeos antigos após atualizar:** num card de teste, os ataques de 12 e 18 Ki continuaram mostrando os vídeos da versão
+  anterior, embora o pacote novo estivesse correto. A causa provável é o reaproveitamento de arquivos com o mesmo nome. Aumente
+  a "Revisão dos vídeos" ao trocar cinemáticas. A arte animada não muda de nome: o jogo a procura pelo ID do card.
+- **Ordem do buff da Active:** não há fonte que confirme se o ATK por turnos (`active_skills`) vale antes do `dealDamage` da
+  própria Active. O garantido é o `increase_rate`. Para um buff de +100% valer no golpe, use (550 + temporário) × 2 − 550. Se o
+  jogo também aplicar o buff antes, o golpe sai mais forte que o previsto.
+- **Miniaturas do jogo** são recortes com fundo transparente em 250×250 (área de 46–203 × 15–213 nas duas medidas), e o retrato
+  circular também.
 - **Arte animada do card:** 53 cards do jogo têm só um USM em `character/card_bg/<id>/card_<id>.usm`: 852×1136, 30 FPS, AV1,
   sem áudio, de 10 a 25 s. Outros 225 usam LWF. Nos dois casos `cards.bg_effect_id` traz o ID da pasta. O estúdio aceita um
   USM pronto ou convertido; a versão em VP9 ainda não foi testada no jogo.

@@ -80,7 +80,7 @@ function simCalc() {
     a += p.active.atk;
     d += p.active.def;
     k += p.active.ki;
-    names.push('Active Skill de suporte');
+    names.push(p.active.attack ? 'Active Skill (dano do ataque não estimado)' : 'Active Skill de suporte');
   }
   const activeStacks = stacks.filter((s) => s.end >= turn && s.start <= turn);
   const sa = activeStacks.reduce((n, s) => n + s.atk, 0),

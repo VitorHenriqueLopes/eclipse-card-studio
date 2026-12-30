@@ -122,7 +122,8 @@ for (const [key, lab, sec, impact, turn, atk, def] of [
 }
 const imageSlots = [
   ['art', 'Arte principal (obrigatório)'],
-  ['thumb', 'Retrato da miniatura (opcional)'],
+  ['thumb', 'Retrato da miniatura (opcional; PNG recortado, sem fundo)'],
+  ['circle', 'Retrato circular (opcional; sem ele, usa a miniatura)'],
   ['bg', 'Fundo do card (opcional)'],
   ['cutin', 'Arte horizontal da passiva (opcional)'],
   ['effect', 'Camada de efeito do LR (opcional)'],
@@ -253,9 +254,13 @@ export function getProject() {
     seconds: num('activeSeconds'),
     impact: 0,
   };
+  // Só grava os campos de ataque quando usados: projetos de suporte continuam iguais aos da v2.0.
+  if (val('activeKind') === 'attack')
+    Object.assign(p.active, { attack: true, boost: num('activeBoost'), impact: num('activeImpact') });
   p.notes = val('advancedNotes');
   p.cues = studio.cues || {};
   if (file('cardbg')) p.animatedArt = true;
+  if (num('videoRevision')) p.videoRevision = num('videoRevision');
   return p;
 }
 export function preview() {
@@ -362,11 +367,30 @@ export function applyProject(p) {
     for (const k of ['Name', 'Turn', 'Atk', 'Def', 'Ki', 'Target', 'Duration', 'Seconds'])
       $('active' + k).value = p.active[k[0].toLowerCase() + k.slice(1)];
     $('activeEnabled').checked = p.active.enabled;
+    $('activeKind').value = p.active.attack ? 'attack' : 'support';
+    if (p.active.attack) {
+      $('activeBoost').value = p.active.boost ?? 100;
+      $('activeImpact').value = p.active.impact;
+    }
+    syncActiveKind();
   } else $('activeEnabled').checked = false;
   $('advancedNotes').value = p.notes || '';
+  $('videoRevision').value = p.videoRevision || 0;
   studio.cues = p.cues || {};
   studio.refreshTimeline?.();
 }
+function syncActiveKind() {
+  const attack = val('activeKind') === 'attack';
+  document.querySelectorAll('[data-active-attack]').forEach((el) => (el.hidden = !attack));
+  studio.refreshTimeline?.();
+}
+$('activeKind').onchange = () => {
+  // Sem impacto definido, sugere o fim da animação; o ponto exato se marca no Animation Studio.
+  if (val('activeKind') === 'attack' && !num('activeImpact'))
+    $('activeImpact').value = Math.round(num('activeSeconds') * 900) / 1000;
+  syncActiveKind();
+};
+syncActiveKind();
 $('load').onclick = () => $('projectFile').click();
 $('projectFile').onchange = async () => {
   try {

@@ -1,5 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
+import { movieLua } from '../../src/exporters/lua.js';
 import { makeSQL } from '../../src/exporters/sql.js';
 import { synthetic } from '../helpers/fixtures.js';
 
@@ -28,6 +29,38 @@ describe('SQL exportado', () => {
     expect(makeSQL(p).sql).not.toContain('bg_effect_id');
     const m = makeSQL({ ...p, animatedArt: true });
     expect(load(m.sql).prepare('SELECT bg_effect_id v FROM cards').get().v).toBe(m.base);
+  });
+  it('revisão dos vídeos muda o nome do arquivo e a referência no SQL', () => {
+    const p = { ...synthetic(), videoRevision: 1 },
+      m = makeSQL(p);
+    expect(m.packs.sa).toBe('sp_effect_a1_' + p.id + '101');
+    const names = load(m.sql)
+      .prepare('SELECT pack_name n FROM effect_packs')
+      .all()
+      .map((x) => x.n);
+    expect(names.sort()).toEqual(Object.values(m.packs).sort());
+    expect(makeSQL(synthetic()).packs.sa).toBe('sp_effect_a1_' + p.id + '1');
+  });
+  it('Active Skill de ataque causa dano e mantém os efeitos de suporte', () => {
+    const p = synthetic();
+    p.active = { ...p.active, enabled: true, attack: true, boost: 100, seconds: 6, impact: 4.5 };
+    const m = makeSQL(p),
+      db = load(m.sql);
+    expect({ ...db.prepare('SELECT increase_rate r, aim_target a FROM ultimate_specials').get() }).toEqual({
+      r: 650,
+      a: 0,
+    });
+    expect(orphans(db, 'active_skill_sets', 'ultimate_special_id', 'ultimate_specials')).toEqual([]);
+    expect(db.prepare('SELECT script_name s FROM special_views WHERE id=?').get(m.base + 31).s).toBe('ut' + p.id);
+    const lua = movieLua('active', p, m);
+    expect(lua).toContain('\ndealDamage(270)\n');
+    expect(lua).toContain('_IS_SKIP_ == 1 then dealDamage(1)');
+    const none = { ...p, active: { ...p.active, atk: 0, def: 0, ki: 0, boost: 0 } };
+    const only = load(makeSQL(none).sql);
+    expect(only.prepare('SELECT increase_rate r FROM ultimate_specials').get().r).toBe(550);
+    expect(only.prepare('SELECT effect_description d FROM active_skill_sets').get().d).toBe(
+      'Causes ultimate damage to enemy',
+    );
   });
   it('executa no SQLite sem IDs duplicados e sem referências órfãs', () => {
     const db = load(makeSQL(synthetic()).sql);
