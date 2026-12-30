@@ -21,7 +21,7 @@ Detalhes em [docs/PLANO-2.1.md](docs/PLANO-2.1.md).
 3. Animation Studio Pro
 4. Audio Studio Pro
 5. LWF Studio (inspeção)
-6. USM Converter Studio (conversor funcional; falta validar no jogo)
+6. USM Converter Studio (VP9 validado no jogo; falta o som)
 7. Card Art Studio (prévia)
 8. Habilidades avançadas, uma por vez
 
@@ -29,7 +29,7 @@ Detalhes em [docs/PLANO-2.1.md](docs/PLANO-2.1.md).
 
 | Item                                                             | O que falta                                                   |
 | ---------------------------------------------------------------- | ------------------------------------------------------------- |
-| Validação do USM convertido                                      | Teste no jogo                                                 |
+| Som das cinemáticas no jogo                                      | Teste do áudio ADX dentro do USM; se não tocar, gerar ACB     |
 | Geração de LWF                                                   | LWFs reais para comparação e entendimento completo do formato |
 | Geração/vinculação de ACB                                        | ACB de referência e teste no jogo                             |
 | Active ofensiva, transformação, Standby, Finish, Revival, Domain | Linhas reais do banco do jogo para cada habilidade            |

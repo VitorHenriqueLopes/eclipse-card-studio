@@ -8,8 +8,10 @@ Formato baseado em Keep a Changelog; versões seguem SemVer.
 
 - Conversor USM: transforma MP4 ou WebM em USM no próprio navegador, com corte, taxa de bits, progresso e cancelamento.
   Segue os vídeos do jogo: VP9 ou AV1, 852×1136 ou 852×1536, 30 FPS e sem áudio. H.264, outros tamanhos e áudio ADX
-  são opcionais. O resultado vai direto para o card. Falta validar no jogo.
-- Prévia do enquadramento, com corte ajustável ou faixas pretas.
+  são opcionais. O resultado vai direto para o card. O VP9 já rodou no jogo em um
+  card de teste.
+- Enquadramento por cena, com zoom, posição, fundo desfocado ou preto e prévia igual ao resultado.
+- Reforço do volume do áudio incluído no USM.
 - A inspeção de USM mostra codec, resolução, FPS, duração e áudio.
 
 ### Corrigido

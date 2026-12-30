@@ -36,7 +36,8 @@ Inspeção, texturas, referências ausentes e troca de atlas com as mesmas dimen
       contêiner, com base no WannaCRI (MIT). FFmpeg e COOP/COEP não foram necessários.
 - [x] Corte, resolução, FPS, taxa de bits, áudio, progresso, cancelamento e conferência da estrutura.
 - [x] Codec, tamanho e FPS iguais aos dos vídeos do jogo, com escolha do enquadramento.
-- [ ] Testar no jogo.
+- [x] VP9 testado no jogo, com enquadramento por cena.
+- [ ] Confirmar se o jogo toca o áudio ADX do USM.
 
 O CriCodecs serviu só para conferência local: não tem licença declarada, então seu código não pode ser usado aqui.
 
