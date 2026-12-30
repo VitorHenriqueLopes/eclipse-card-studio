@@ -71,6 +71,30 @@ async function fillAssets(page) {
 }
 
 describe('estúdio', { concurrency: true }, () => {
+  it('build: Active Skill de ataque marca impacto, exporta e reabre', async () => {
+    const s = await open('build');
+    await s.importJson(synthetic());
+    await fillAssets(s.page);
+    await s.page.evaluate(() => {
+      const kind = document.getElementById('activeKind');
+      kind.value = 'attack';
+      kind.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    assert.ok(+(await s.page.inputValue('#activeImpact')) > 0);
+    const zip = await s.save('#export'),
+      files = await readZip(new File([zip.data], 'a.zip'), true);
+    assert.match(await files['files/lua/ab_script/ultimate_special/ut199001.lua'].text(), /dealDamage\(\d+\)/);
+    assert.equal(files['files/lua/ab_script/active_skill/bs199001.lua'], undefined);
+    const json = JSON.parse((await s.save('#save')).data);
+    assert.equal(json.active.attack, true);
+    await s.importJson(synthetic());
+    assert.equal(await s.page.inputValue('#activeKind'), 'support');
+    await s.importJson(json);
+    assert.equal(await s.page.inputValue('#activeKind'), 'attack');
+    assert.deepEqual(s.problems, []);
+    await s.context.close();
+  });
+
   it('build: arte animada e camadas de LR entram no ZIP', async () => {
     const s = await open('build');
     await s.importJson(synthetic());

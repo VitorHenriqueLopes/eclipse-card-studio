@@ -107,7 +107,8 @@ function useInCard(slot, file, seconds) {
   $('f_' + slot).files = transfer.files;
   if (slot === 'cardbg') return '';
   $(slot + 'Seconds').value = Math.round(seconds * 1000) / 1000;
-  if (['sa', 'ultra'].includes(slot) && num(slot + 'Impact') > lastImpact(seconds)) {
+  const damages = ['sa', 'ultra'].includes(slot) || (slot === 'active' && val('activeKind') === 'attack');
+  if (damages && num(slot + 'Impact') > lastImpact(seconds)) {
     $(slot + 'Impact').value = placeImpact(num(slot + 'Impact'), seconds, NaN).impact;
     return '\nO impacto passava do fim e foi ajustado: confira no Animation Studio.';
   }

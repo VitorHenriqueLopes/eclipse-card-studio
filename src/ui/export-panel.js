@@ -54,7 +54,13 @@ async function exportZip() {
       ] = await asBytes(file(k));
       files[
         'files/lua/ab_script/' +
-          (k === 'intro' ? 'passive_skill_effect/' : k === 'active' ? 'active_skill/' : 'attack_sp/') +
+          (k === 'intro'
+            ? 'passive_skill_effect/'
+            : k === 'active'
+              ? p.active.attack
+                ? 'ultimate_special/'
+                : 'active_skill/'
+              : 'attack_sp/') +
           m.names[k] +
           '.lua'
       ] = movieLua(k, p, m);

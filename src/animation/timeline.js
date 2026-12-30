@@ -7,7 +7,7 @@ let currentSlot = 'intro',
   audioURL = null,
   cursor = 0; // posição usada quando não há vídeo carregado
 const NO_DAMAGE =
-  'Esta cinemática não causa dano, por isso não tem impacto. Escolha o Super Attack de 12 Ki ou o Ultra de 18 Ki.';
+  'Esta cinemática não causa dano, por isso não tem impacto. Escolha o 12 Ki, o 18 Ki ou uma Active Skill de ataque.';
 function notice(text = '') {
   $('tlNotice').textContent = text || (hasImpact() ? '' : NO_DAMAGE);
 }
@@ -32,7 +32,7 @@ function duration() {
   return Math.max(0.1, num(currentSlot + 'Seconds') || 1);
 }
 function hasImpact() {
-  return ['sa', 'ultra'].includes(currentSlot);
+  return ['sa', 'ultra'].includes(currentSlot) || (currentSlot === 'active' && val('activeKind') === 'attack');
 }
 function timelinePosition() {
   const seconds = duration(),

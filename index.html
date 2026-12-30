@@ -182,11 +182,31 @@
         </section>
         <section id="activeSkill" class="section">
           <h2>Active Skill</h2>
-          <p class="muted">Habilidade de suporte com ativação por turno, exportação experimental.</p>
+          <p class="muted">Habilidade de suporte ou de ataque com ativação por turno, exportação experimental.</p>
           <div class="panel">
-            <label class="inline"><input id="activeEnabled" type="checkbox" /> Ativar Active Skill de suporte</label>
+            <label class="inline"><input id="activeEnabled" type="checkbox" /> Ativar Active Skill</label>
             <div class="fields">
               <label>Nome<input id="activeName" value="Crimson Ascension" /></label
+              ><label
+                >Tipo<select id="activeKind">
+                  <option value="support" selected>Suporte</option>
+                  <option value="attack">Ataque (causa dano)</option>
+                </select></label
+              ><label data-active-attack hidden
+                >ATK temporário do ataque +%<input
+                  type="number"
+                  id="activeBoost"
+                  value="100"
+                  min="0"
+                  max="1700" /></label
+              ><label data-active-attack hidden
+                >Momento do dano (s)<input
+                  type="number"
+                  id="activeImpact"
+                  value="0"
+                  min="0"
+                  max="120"
+                  step=".01" /></label
               ><label
                 >A partir do turno<select id="activeTurn">
                   <option value="3">3</option>
@@ -214,7 +234,8 @@
               ><label>USM original<input id="f_active" type="file" accept=".usm" /></label>
             </div>
             <p class="muted">
-              Uma ativação por batalha. Suporte ATK, DEF e Ki. Sem dano direto; validação no jogo pendente.
+              Uma ativação por batalha. No ataque, o dano é de 550% mais o ATK temporário, como nas Active Skills do
+              jogo. Os campos ATK, DEF e Ki valem pelos turnos de duração. Validação no jogo pendente.
             </p>
           </div>
           <div class="panel">

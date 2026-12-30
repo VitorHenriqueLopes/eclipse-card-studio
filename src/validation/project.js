@@ -66,7 +66,12 @@ export function projectErrors(p) {
     bad(
       !p.active.name ||
         [p.active.atk, p.active.def, p.active.ki].some((v) => !Number.isInteger(v) || v < 0) ||
-        p.active.atk + p.active.def + p.active.ki <= 0 ||
+        (!p.active.attack && p.active.atk + p.active.def + p.active.ki <= 0) ||
+        (p.active.attack &&
+          (!Number.isInteger(p.active.boost) ||
+            p.active.boost < 0 ||
+            p.active.boost > 1700 ||
+            !(p.active.impact > 0 && p.active.impact < p.active.seconds))) ||
         p.active.duration < 1 ||
         p.active.duration > 7 ||
         p.active.seconds <= 0 ||
