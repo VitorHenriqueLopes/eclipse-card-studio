@@ -2,7 +2,7 @@ import { DB } from '../core/database.js';
 import { catName, effects, elementRows, targetNames, whenNames } from '../core/effects.js';
 import { studio } from '../core/state.js';
 import { readZip } from '../importers/zip.js';
-import { $, download, escapeHtml, num, opts, slug, val } from './dom.js';
+import { $, download, escapeHtml, file, num, opts, slug, val } from './dom.js';
 
 $('element').innerHTML = opts(elementRows);
 $('element').value = 13;
@@ -125,6 +125,9 @@ const imageSlots = [
   ['thumb', 'Retrato da miniatura (opcional)'],
   ['bg', 'Fundo do card (opcional)'],
   ['cutin', 'Arte horizontal da passiva (opcional)'],
+  ['effect', 'Camada de efeito do LR (opcional)'],
+  ['piece', 'Recorte triangular do rosto (opcional)'],
+  ['panel', 'Faixa inclinada do Super Attack (opcional)'],
 ];
 $('imageFiles').innerHTML = imageSlots
   .map(
@@ -135,6 +138,7 @@ $('movieFiles').innerHTML = [
   ['intro', 'Entrada'],
   ['sa', 'Super Attack 12 Ki'],
   ['ultra', 'Ultra Super Attack 18 Ki'],
+  ['cardbg', 'Arte animada do card (opcional)'],
 ]
   .map(([k, l]) => `<label>${l} (.usm)<input id="f_${k}" type="file" accept=".usm"></label>`)
   .join('');
@@ -164,6 +168,9 @@ $('baseZip').onchange = async () => {
     };
     assignFiles('art', pick(/character\/card\/[^/]+\/card_\d+_character\.png$/i));
     assignFiles('bg', pick(/character\/card\/[^/]+\/card_\d+_bg\.png$/i));
+    assignFiles('effect', pick(/character\/card\/[^/]+\/card_\d+_effect\.png$/i));
+    assignFiles('piece', pick(/character\/card\/[^/]+\/card_\d+_piece\.png$/i));
+    assignFiles('cardbg', pick(/character\/card_bg\/[^/]+\/card_\d+\.usm$/i));
     assignFiles('intro', pick(/movie\/en\/ingame\/battle\/effect\/[^/]+\.usm$/i));
     const attacks = keys.filter((k) => /movie\/en\/ingame\/battle\/sp_effect\/[^/]+\.usm$/i.test(k)).sort();
     assignFiles('sa', attacks[0] ? [files[attacks[0]]] : []);
@@ -248,6 +255,7 @@ export function getProject() {
   };
   p.notes = val('advancedNotes');
   p.cues = studio.cues || {};
+  if (file('cardbg')) p.animatedArt = true;
   return p;
 }
 export function preview() {

@@ -1,5 +1,5 @@
 // Tamanhos medidos nos USM do próprio jogo: 852×1136 na maioria dos Super Attacks, 852×1536 em entradas e Active Skills.
-const GAME_SIZE = { sa: [852, 1136], ultra: [852, 1136], intro: [852, 1536], active: [852, 1536] };
+const GAME_SIZE = { sa: [852, 1136], ultra: [852, 1136], intro: [852, 1536], active: [852, 1536], cardbg: [852, 1136] };
 
 const even = (n) => Math.max(2, Math.round(n / 2) * 2);
 

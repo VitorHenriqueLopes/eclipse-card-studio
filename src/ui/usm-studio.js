@@ -93,6 +93,7 @@ function refresh() {
 function packName(slot) {
   try {
     const project = getProject();
+    if (slot === 'cardbg') return 'card_' + project.id + '0';
     if (slot === 'active') return 'battle_' + project.id + '5';
     return makeSQL(project).packs[slot];
   } catch {
@@ -104,6 +105,7 @@ function useInCard(slot, file, seconds) {
   const transfer = new DataTransfer();
   transfer.items.add(file);
   $('f_' + slot).files = transfer.files;
+  if (slot === 'cardbg') return '';
   $(slot + 'Seconds').value = Math.round(seconds * 1000) / 1000;
   if (['sa', 'ultra'].includes(slot) && num(slot + 'Impact') > lastImpact(seconds)) {
     $(slot + 'Impact').value = placeImpact(num(slot + 'Impact'), seconds, NaN).impact;

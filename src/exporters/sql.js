@@ -381,6 +381,7 @@ export function makeSQL(p) {
     potential_board_id: 20 + (e % 10),
     open_at: '2026-12-01 00:00:00',
   });
+  if (p.animatedArt) o.bg_effect_id = base;
   add('cards', o);
   add('card_category_id_aggregations', {
     id: card,
