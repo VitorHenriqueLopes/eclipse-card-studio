@@ -4,7 +4,8 @@ Leia também `docs/LIMITACOES.md` antes de mexer em exportação e `ROADMAP.md` 
 
 ## Arquitetura
 
-Aplicação estática, JavaScript em módulos ES, sem framework e sem dependências de execução. Detalhes em
+Aplicação estática, JavaScript em módulos ES, sem framework. Única dependência de execução: Mediabunny (MPL-2.0), carregada só ao
+converter vídeo. Detalhes em
 `docs/ARQUITETURA.md`.
 
 - `src/core`: banco de referência, efeitos e estado de sessão.

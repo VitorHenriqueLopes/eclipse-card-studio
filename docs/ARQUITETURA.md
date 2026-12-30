@@ -44,4 +44,5 @@ Identidade e atributos, `categories[]`, `links[7]`, `leader`, `passives[]` (`eff
 | Alvos / linhas de alvo                    | C×1000+501… / +701…         |
 | `effect_packs` 12 / 18 / entrada / Active | C×100+2 / +3 / +4 / +5      |
 
-Tempos viram quadros a 60 FPS nos scripts Lua. `animation/timing.js` concentra as regras de impacto e duração.
+Tempos viram quadros a 60 FPS nos scripts Lua. `animation/convert.js` converte vídeo e `exporters/usm.js` monta o USM.
+`animation/timing.js` concentra as regras de impacto e duração.

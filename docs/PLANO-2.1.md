@@ -32,15 +32,13 @@ Inspeção, texturas, referências ausentes e troca de atlas com as mesmas dimen
 
 ## 6. USM Converter Studio
 
-O FFmpeg ganhou um _demuxer_ de USM em 2023; não encontramos _muxer_. Portanto ele prepara o vídeo, mas não cria o USM.
-Candidatos para a etapa final, a avaliar: WannaCRI (MIT, comando `createusm`, exemplo com VP9), CriCodecs (licença a
-confirmar) e cridecoder (MIT, Rust).
+- [x] Conversão real no navegador: Mediabunny lê o vídeo, WebCodecs reencoda sem B-frames e `exporters/usm.js` monta o
+      contêiner, com base no WannaCRI (MIT). FFmpeg e COOP/COEP não foram necessários.
+- [x] Corte, resolução, FPS, taxa de bits, áudio, progresso, cancelamento e conferência da estrutura.
+- [ ] Inspecionar um USM aceito pelo jogo e testar no jogo.
+- [ ] Se o jogo exigir Sofdec.Prime, avaliar um codificador MPEG-1.
 
-1. Inspecionar um USM aceito pelo jogo: codec, resolução, FPS, áudio e blocos.
-2. Prova de conceito com ferramenta externa local, comparando a estrutura.
-3. Teste no jogo. Só então integrar.
-
-No navegador, a versão multithread do FFmpeg.wasm exige cabeçalhos COOP/COEP; a CSP também precisará permitir WASM.
+O CriCodecs serviu só para conferência local: não tem licença declarada, então seu código não pode ser usado aqui.
 
 ## 7. Card Art Studio
 

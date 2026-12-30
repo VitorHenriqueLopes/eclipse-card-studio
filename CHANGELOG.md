@@ -2,6 +2,18 @@
 
 Formato baseado em Keep a Changelog; versões seguem SemVer.
 
+## [2.1.0-alpha.1] - não lançada
+
+### Adicionado (experimental)
+
+- Conversor USM: transforma MP4 ou WebM em USM no próprio navegador, em H.264 ou VP9, com áudio ADX estéreo, corte,
+  resolução, FPS, taxa de bits, progresso e cancelamento. O resultado vai direto para o card. Falta validar no jogo.
+- A inspeção de USM mostra codec, resolução, FPS, duração e áudio.
+
+### Corrigido
+
+- Caixas de seleção aparecem ao lado do texto.
+
 ## [2.0.1] - não lançada
 
 ### Corrigido

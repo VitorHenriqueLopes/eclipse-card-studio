@@ -15,10 +15,14 @@
 
 ## Limites técnicos
 
-- 803 condições de equipe, 387 repetindo o mesmo par categoria/quantidade. Vale a primeira; a diferença entre elas é
-  desconhecida.
+- 803 condições de equipe, 387 repetindo o mesmo par categoria/quantidade. Vale a primeira; segundo o wiki do Dokkan Eclipse,
+  a condição também distingue aliados no deck, inimigos e atacantes do turno, então a primeira linha pode não ser a
+  pretendida. Confirmar no banco do jogo.
 - O conflito de IDs só é verificado contra a pequena lista de reservados, não contra o banco do jogo.
-- USM: verifica assinatura e blocos, não codec nem reprodução. LWF: verifica só a assinatura.
+- **USM convertido:** estrutura lida por FFmpeg, WannaCRI e CriCodecs, e todos os quadros H.264 decodificam. O codec
+  aceito pelo jogo é desconhecido: H.264 e VP9 são oferecidos; Sofdec.Prime (MPEG-1) não. Requer Chrome ou Edge. O
+  FFmpeg não abre USM em VP9, nem os gerados por outras ferramentas.
+- USM importado: verifica assinatura e blocos na exportação; codec e tamanho aparecem na inspeção. LWF: verifica só a assinatura.
 - ACB: apenas identifica `@UTF`. Não gera nem vincula.
 - ADX: 32 kHz mono. Um decodificador de teste confirma o sinal; o jogo, não.
 - ZIP sem compressão nem ZIP64 (até 4 GB). Áudio de até 3 minutos.

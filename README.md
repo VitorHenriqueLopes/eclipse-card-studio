@@ -33,4 +33,4 @@ projeto completo** (inclui mídias). Aqui, use **Importar projeto completo**. O 
 - [Plano da versão 2.1](docs/PLANO-2.1.md)
 - [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Guia para agentes](AGENTS.md)
 
-Código sob licença MIT. Não publique aqui artes, vídeos ou áudios de terceiros.
+Código sob licença MIT; a biblioteca Mediabunny usa MPL-2.0. Não publique aqui artes, vídeos ou áudios de terceiros.
