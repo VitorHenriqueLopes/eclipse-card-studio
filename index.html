@@ -29,8 +29,9 @@
         ><button data-page="special">Super ataques</button><button data-page="media">Artes e animações</button
         ><button data-page="activeSkill">Active Skill</button>
         <div class="nav-label">PRODUÇÃO</div>
-        <button data-page="timeline">Animation Studio</button><button data-page="audio">Laboratório de áudio</button
-        ><button data-page="sim">Simulador de batalha</button><button data-page="finish">Validação e exportação</button>
+        <button data-page="timeline">Animation Studio</button><button data-page="usm">Conversor USM</button
+        ><button data-page="audio">Laboratório de áudio</button><button data-page="sim">Simulador de batalha</button
+        ><button data-page="finish">Validação e exportação</button>
         <p>
           Você cria o card aqui. O ZIP gerado será importado no ECLP Builder. Nenhum arquivo é enviado a um servidor.
         </p>
@@ -148,8 +149,8 @@
         <section id="media" class="section">
           <h2>Artes e animações</h2>
           <p class="muted">
-            Utilize seus próprios arquivos. As artes PNG/JPG são ajustadas ao tamanho esperado. Para exportar, utilize
-            USM preparado. MP4 e WebM podem ser usados na prévia do Animation Studio.
+            Utilize seus próprios arquivos. As artes PNG/JPG são ajustadas ao tamanho esperado. Para exportar, use USM:
+            converta seus MP4 e WebM em "Conversor USM".
           </p>
           <div class="panel">
             <h3>Imagens</h3>
@@ -282,6 +283,70 @@
             <button id="addCue">Adicionar evento de som</button>
           </div>
         </section>
+        <section id="usm" class="section">
+          <h2>Conversor USM</h2>
+          <p class="muted">Converta seus vídeos MP4 ou WebM para o formato das cinemáticas, neste computador.</p>
+          <div class="panel">
+            <p class="muted">
+              <strong>Experimental.</strong> O arquivo gerado é um USM real, mas ainda não foi testado no jogo. Se um
+              codec não funcionar, tente o outro. Para saber o que o jogo usa, abra um USM que já funcione em
+              "Laboratório de áudio → Inspecionar arquivos".
+            </p>
+            <div class="fields">
+              <label
+                >Cinemática<select id="usmSlot">
+                  <option value="intro">Entrada</option>
+                  <option value="sa" selected>Super Attack · 12 Ki</option>
+                  <option value="ultra">Ultra Super Attack · 18 Ki</option>
+                  <option value="active">Active Skill</option>
+                </select></label
+              >
+              <label>Outro vídeo (opcional)<input id="usmFile" type="file" accept="video/mp4,video/webm" /></label>
+              <label
+                >Codec<select id="usmCodec">
+                  <option value="h264">H.264</option>
+                  <option value="vp9">VP9</option>
+                </select></label
+              >
+              <label
+                >Resolução<select id="usmHeight">
+                  <option value="0">Original</option>
+                  <option value="1080">1080p</option>
+                  <option value="720">720p</option>
+                  <option value="540">540p</option>
+                  <option value="360">360p</option>
+                </select></label
+              >
+              <label
+                >Quadros por segundo<select id="usmFps">
+                  <option value="30">30</option>
+                  <option value="60">60</option>
+                </select></label
+              >
+              <label
+                >Taxa de bits (Mbps)<input
+                  id="usmBitrate"
+                  type="number"
+                  placeholder="Automática"
+                  min=".5"
+                  max="40"
+                  step=".5"
+              /></label>
+              <label>Início (s)<input id="usmStart" type="number" value="0" min="0" step=".01" /></label>
+              <label>Fim (s, vazio = até o final)<input id="usmEnd" type="number" min="0" step=".01" /></label>
+            </div>
+            <label class="inline" style="margin: 14px 0"
+              ><input id="usmAudio" type="checkbox" checked /> Manter o áudio do vídeo (ADX estéreo, 48 kHz)</label
+            >
+            <p id="usmSource" class="muted"></p>
+            <div class="row">
+              <button class="primary" id="usmConvert">Converter para USM</button
+              ><button id="usmCancel" hidden>Cancelar</button><button id="usmDownload" hidden>Baixar USM</button>
+            </div>
+            <progress id="usmProgress" max="1" value="0" hidden></progress>
+            <pre id="usmStatus" class="status" role="status">Aguardando conversão.</pre>
+          </div>
+        </section>
         <section id="audio" class="section">
           <h2>Laboratório de áudio</h2>
           <p class="muted">Confira as assinaturas e prepare seus próprios arquivos de voz e efeitos.</p>
@@ -373,8 +438,8 @@
             </p>
             <p class="muted">
               O ZIP é destinado a cards originais LR. Active Skill de suporte é experimental. Standby, transformação,
-              Revival, geração de LWF, conversão automática MP4 → USM e geração/vinculação ACB não estão disponíveis
-              nesta versão. Valide o patch no Eclipse.
+              Revival, geração de LWF e geração/vinculação ACB não estão disponíveis nesta versão. Valide o patch no
+              Eclipse.
             </p>
           </div>
         </section>

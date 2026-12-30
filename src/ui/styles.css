@@ -176,6 +176,9 @@ textarea {
   min-height: 80px;
   resize: vertical;
 }
+label.inline {
+  flex-direction: row;
+}
 .inline {
   display: flex;
   align-items: center;
@@ -481,6 +484,15 @@ label {
 .timeline-track > #tlCursor {
   background: #fd6586;
   width: 2px;
+}
+.videoStage + .row,
+#usmProgress {
+  max-width: 100%;
+}
+#usmProgress {
+  width: 100%;
+  margin: 14px 0;
+  accent-color: var(--accent);
 }
 .simStats {
   display: grid;

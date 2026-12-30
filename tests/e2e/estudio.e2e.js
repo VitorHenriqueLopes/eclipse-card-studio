@@ -250,6 +250,52 @@ describe('mídia de prévia', { concurrency: true }, () => {
   });
 });
 
+describe('conversor USM', { concurrency: true }, () => {
+  for (const codec of ['h264', 'vp9'])
+    it(`converte o vídeo sintético em ${codec} e coloca no card`, async () => {
+      const s = await open('build');
+      const { page } = s;
+      const status = (re) =>
+        page.waitForFunction((r) => new RegExp(r).test(document.getElementById('usmStatus').textContent), re, {
+          timeout: 20000,
+        });
+      await s.importJson(synthetic());
+      await s.go('usm');
+      assert.ok(await page.isDisabled('#usmConvert'));
+      const mp4 = await readFile(new URL('../fixtures/sintetico.mp4', import.meta.url));
+      await page.setInputFiles('#usmFile', { name: 'v.mp4', mimeType: 'video/mp4', buffer: mp4 });
+      await page.selectOption('#usmCodec', codec);
+      // Cancelar não altera o card.
+      await page.evaluate(() => {
+        document.getElementById('usmConvert').click();
+        document.getElementById('usmCancel').click();
+      });
+      await status('cancelada');
+      assert.equal(await page.evaluate(() => document.getElementById('f_sa').files.length), 0);
+      await page.fill('#usmEnd', '0.5');
+      await page.click('#usmConvert');
+      await status('pronto|Falha');
+      const text = await page.textContent('#usmStatus');
+      assert.match(text, codec === 'h264' ? /H\.264 · 160×90/ : /VP9 · 160×90/);
+      assert.match(text, /30 FPS · 15 quadros · 0\.50 s/);
+      assert.match(text, /ADX · 48000 Hz · 2 canal/);
+      assert.equal(await page.inputValue('#saSeconds'), '0.5');
+      assert.ok(+(await page.inputValue('#saImpact')) < 0.5);
+      const usm = await s.save('#usmDownload');
+      assert.equal(usm.name, 'sp_effect_a1_1990011.usm');
+      const inCard = await page.evaluate(async () => {
+        const bytes = new Uint8Array(await document.getElementById('f_sa').files[0].arrayBuffer());
+        return [bytes.length, String.fromCharCode(...bytes.slice(0, 4))];
+      });
+      assert.deepEqual(inCard, [usm.data.length, 'CRID']);
+      await page.setInputFiles('#usmFile', { name: 'x.mp4', mimeType: 'video/mp4', buffer: Buffer.from('invalido') });
+      await page.click('#usmConvert');
+      await status('Falha');
+      assert.deepEqual(s.problems, []);
+      await s.context.close();
+    });
+});
+
 it('build e versão recuperada exportam arquivos idênticos', async () => {
   for (const kind of ['json', 'sql', 'zip']) {
     assert.equal(outputs.build[kind].name, outputs.recuperada[kind].name);
