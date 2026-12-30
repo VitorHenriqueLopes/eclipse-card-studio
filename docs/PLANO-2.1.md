@@ -35,8 +35,8 @@ Inspeção, texturas, referências ausentes e troca de atlas com as mesmas dimen
 - [x] Conversão real no navegador: Mediabunny lê o vídeo, WebCodecs reencoda sem B-frames e `exporters/usm.js` monta o
       contêiner, com base no WannaCRI (MIT). FFmpeg e COOP/COEP não foram necessários.
 - [x] Corte, resolução, FPS, taxa de bits, áudio, progresso, cancelamento e conferência da estrutura.
-- [ ] Inspecionar um USM aceito pelo jogo e testar no jogo.
-- [ ] Se o jogo exigir Sofdec.Prime, avaliar um codificador MPEG-1.
+- [x] Codec, tamanho e FPS iguais aos dos vídeos do jogo, com escolha do enquadramento.
+- [ ] Testar no jogo.
 
 O CriCodecs serviu só para conferência local: não tem licença declarada, então seu código não pode ser usado aqui.
 
