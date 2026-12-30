@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.png binary
+*.usm binary
+*.lwf binary
+*.awb binary
+*.acb binary
+*.adx binary
