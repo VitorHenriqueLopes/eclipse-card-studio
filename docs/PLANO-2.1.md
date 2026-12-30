@@ -43,7 +43,7 @@ O CriCodecs serviu só para conferência local: não tem licença declarada, ent
 
 ## 7. Card Art Studio
 
-Camadas em canvas com parallax, partículas e loop; exporta PNG e WebM, e MP4 onde o navegador permitir. É prévia:
+A exportação da arte animada em USM já existe; falta o editor que a cria. Camadas em canvas com parallax, partículas e loop; exporta PNG e WebM, e MP4 onde o navegador permitir. É prévia:
 converter para o jogo depende das etapas 5 e 6.
 
 ## 8. Habilidades avançadas

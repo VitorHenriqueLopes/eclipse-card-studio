@@ -22,6 +22,11 @@
 - **USM convertido:** VP9 sem áudio rodou no jogo em um card de teste (entrada, 12 e 18 Ki); AV1 ainda não foi testado. Os cabeçalhos de 65 USM do jogo mostram AV1 (40) e VP9 (25), sempre a
   30 FPS e sem áudio, em 852×1136 (maioria dos Super Attacks) ou 852×1536 (entradas e Active Skills). O conversor segue
   esses valores. Nenhum H.264 foi visto, e o áudio ADX incluído pode não tocar. Requer Chrome ou Edge.
+- **Arte animada do card:** 53 cards do jogo têm só um USM em `character/card_bg/<id>/card_<id>.usm`: 852×1136, 30 FPS, AV1,
+  sem áudio, de 10 a 25 s. Outros 225 usam LWF. Nos dois casos `cards.bg_effect_id` traz o ID da pasta. O estúdio aceita um
+  USM pronto ou convertido; a versão em VP9 ainda não foi testada no jogo.
+- As camadas `_effect`, `_piece` e `sp_cutin_1` usam os tamanhos do jogo (426×568, 74×88 e 1024×512). Como o jogo mistura a
+  camada de efeito com o personagem ainda não foi verificado.
 - As cenas do enquadramento não são salvas no projeto: ficam só até trocar de vídeo ou fechar a página.
 - O FFmpeg não abre USM em VP9 ou AV1 diretamente; para conferir, extraia o IVF.
 - USM importado: verifica assinatura e blocos na exportação; codec e tamanho aparecem na inspeção. LWF: verifica só a assinatura.

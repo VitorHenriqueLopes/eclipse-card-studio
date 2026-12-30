@@ -9,6 +9,7 @@ JSON, SQL, ZIP, importação de recursos, Animation Studio básico, inspeção d
 
 - Active Skill de suporte.
 - Conversão MP4/WebM → USM (VP9, AV1 ou H.264).
+- Arte animada do card em USM e camadas de LR (efeito, recorte e faixa).
 - Codificador ADX e banco AWB (sem ACB vinculada).
 - Eventos sonoros `playSe` nas cinemáticas.
 
