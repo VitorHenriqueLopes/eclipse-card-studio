@@ -136,6 +136,7 @@ describe('estúdio', { concurrency: true }, () => {
       const s = await open(target);
       await s.importJson(synthetic());
       await s.go('timeline');
+      await s.page.selectOption('#tlSlot', 'intro');
       assert.ok(await s.page.isDisabled('#tlMark'), 'Entrada não tem dano');
       await s.page.selectOption('#tlSlot', 'sa');
       assert.ok(await s.page.isEnabled('#tlMark'));
@@ -170,7 +171,7 @@ describe('estúdio', { concurrency: true }, () => {
 
 // O <video> recebe um WAV sintético: duração exata e sem depender de codec de vídeo no CI.
 describe('mídia de prévia', { concurrency: true }, () => {
-  for (const target of ['recuperada', 'build'])
+  for (const target of ['recuperada'])
     it(`${target}: carrega, posiciona e marca o impacto`, async () => {
       const s = await open(target);
       await s.go('timeline');
@@ -198,6 +199,55 @@ describe('mídia de prévia', { concurrency: true }, () => {
       assert.deepEqual(s.problems, []);
       await s.context.close();
     });
+
+  it('build: impacto válido em qualquer ponto do vídeo', async () => {
+    const s = await open('build');
+    const { page } = s;
+    const value = async (id) => +(await page.inputValue('#' + id));
+    const valid = async () => assert.ok((await value('saImpact')) < (await value('saSeconds')));
+    await s.go('timeline');
+    assert.equal(await page.inputValue('#tlSlot'), 'sa');
+    // Sem vídeo: a barra posiciona e o botão marca.
+    await page.locator('#tlSeek').fill('4.5');
+    await page.click('#tlMark');
+    assert.equal(await value('saImpact'), 4.5);
+    // Vídeo de 3 s com duração configurada de 1 s.
+    await page.evaluate(() => (document.getElementById('saSeconds').value = 1));
+    await page.setInputFiles('#tlVideo', { name: 'v.wav', mimeType: 'audio/wav', buffer: silence(3) });
+    await page.waitForFunction(() => document.getElementById('tlSeek').max === '3');
+    assert.match(await page.textContent('#tlTime'), /exporta até 1\.00 s/);
+    await page.locator('#tlSeek').fill('2.5');
+    await page.click('#tlMark');
+    assert.deepEqual([await value('saImpact'), await value('saSeconds')], [2.5, 3]);
+    assert.match(await page.textContent('#tlNotice'), /passou para 3 s/);
+    // Último ponto da barra e digitação além do fim.
+    const box = await page.locator('#tlTrack').boundingBox();
+    await page.mouse.click(box.x + box.width - 1, box.y + 5);
+    await valid();
+    await page.fill('#tlImpact', '99');
+    await page.press('#tlImpact', 'Tab');
+    await valid();
+    assert.match(await page.textContent('#tlNotice'), /antes do fim/);
+    // Duração configurada maior que o vídeo: usar a do vídeo traz o impacto para dentro.
+    await page.evaluate(() => {
+      document.getElementById('saSeconds').value = 10;
+      document.getElementById('saImpact').value = 9;
+    });
+    await page.click('#tlUseDuration');
+    assert.equal(await value('saSeconds'), 3);
+    await valid();
+    await page.selectOption('#tlSlot', 'intro');
+    assert.match(await page.textContent('#tlNotice'), /não causa dano/);
+    // Arquivo que o navegador não abre: avisa e não trava a marcação.
+    await page.selectOption('#tlSlot', 'ultra');
+    await page.setInputFiles('#tlVideo', { name: 'x.mp4', mimeType: 'video/mp4', buffer: Buffer.from('invalido') });
+    await page.waitForFunction(() => /não conseguiu abrir/.test(document.getElementById('tlNotice').textContent));
+    await page.locator('#tlSeek').fill('2');
+    await page.click('#tlMark');
+    assert.equal(await value('ultraImpact'), 2);
+    assert.deepEqual(s.problems, []);
+    await s.context.close();
+  });
 });
 
 it('build e versão recuperada exportam arquivos idênticos', async () => {
