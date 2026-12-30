@@ -48,7 +48,7 @@ converter para o jogo depende das etapas 5 e 6.
 
 ## 8. Habilidades avançadas
 
-Uma por vez, começando pela Active ofensiva. Cada uma precisa de um exemplo real do banco, exportador com teste de
+A Active de ataque já é exportada e aguarda teste no jogo. As demais, uma por vez. Cada uma precisa de um exemplo real do banco, exportador com teste de
 integridade e teste no jogo.
 
 ## Interface

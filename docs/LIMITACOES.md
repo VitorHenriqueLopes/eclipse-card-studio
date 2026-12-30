@@ -22,6 +22,10 @@
 - **USM convertido:** VP9 sem áudio rodou no jogo em um card de teste (entrada, 12 e 18 Ki); AV1 ainda não foi testado. Os cabeçalhos de 65 USM do jogo mostram AV1 (40) e VP9 (25), sempre a
   30 FPS e sem áudio, em 852×1136 (maioria dos Super Attacks) ou 852×1536 (entradas e Active Skills). O conversor segue
   esses valores. Nenhum H.264 foi visto, e o áudio ADX incluído pode não tocar. Requer Chrome ou Edge.
+- **Active Skill de ataque:** segue o banco do jogo: `active_skill_sets.ultimate_special_id` aponta para `ultimate_specials`,
+  cujo `increase_rate` é 550 mais o ATK temporário (396: +318% = 868; 397: +600% = 1150; 395: +1000% = 1550). O script fica em
+  `lua/ab_script/ultimate_special/ut<ID>.lua`. Os 134 scripts do jogo consultados usam `dealDamage`, `_IS_DODGE_` e
+  `_IS_SKIP_`. O nosso repete o do Super Attack, que já rodou no jogo; a Active em si ainda não foi testada. Só atinge um inimigo.
 - **Arte animada do card:** 53 cards do jogo têm só um USM em `character/card_bg/<id>/card_<id>.usm`: 852×1136, 30 FPS, AV1,
   sem áudio, de 10 a 25 s. Outros 225 usam LWF. Nos dois casos `cards.bg_effect_id` traz o ID da pasta. O estúdio aceita um
   USM pronto ou convertido; a versão em VP9 ainda não foi testada no jogo.

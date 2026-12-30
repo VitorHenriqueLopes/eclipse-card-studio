@@ -7,7 +7,7 @@ JSON, SQL, ZIP, importação de recursos, Animation Studio básico, inspeção d
 
 ## Experimental (sem validação no jogo)
 
-- Active Skill de suporte.
+- Active Skill de suporte e de ataque.
 - Conversão MP4/WebM → USM (VP9, AV1 ou H.264).
 - Arte animada do card em USM e camadas de LR (efeito, recorte e faixa).
 - Codificador ADX e banco AWB (sem ACB vinculada).
@@ -28,10 +28,10 @@ Detalhes em [docs/PLANO-2.1.md](docs/PLANO-2.1.md).
 
 ## Bloqueado
 
-| Item                                                             | O que falta                                                   |
-| ---------------------------------------------------------------- | ------------------------------------------------------------- |
-| Som das cinemáticas no jogo                                      | Teste do áudio ADX dentro do USM; se não tocar, gerar ACB     |
-| Geração de LWF                                                   | LWFs reais para comparação e entendimento completo do formato |
-| Geração/vinculação de ACB                                        | ACB de referência e teste no jogo                             |
-| Active ofensiva, transformação, Standby, Finish, Revival, Domain | Linhas reais do banco do jogo para cada habilidade            |
-| Semântica das condições de equipe                                | Tabela de causalidades do banco do jogo                       |
+| Item                                            | O que falta                                                   |
+| ----------------------------------------------- | ------------------------------------------------------------- |
+| Som das cinemáticas no jogo                     | Teste do áudio ADX dentro do USM; se não tocar, gerar ACB     |
+| Geração de LWF                                  | LWFs reais para comparação e entendimento completo do formato |
+| Geração/vinculação de ACB                       | ACB de referência e teste no jogo                             |
+| Transformação, Standby, Finish, Revival, Domain | Linhas reais do banco do jogo para cada habilidade            |
+| Semântica das condições de equipe               | Tabela de causalidades do banco do jogo                       |
