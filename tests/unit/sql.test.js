@@ -1,0 +1,92 @@
+import { DatabaseSync } from 'node:sqlite';
+import { describe, expect, it } from 'vitest';
+import { makeSQL } from '../../src/exporters/sql.js';
+import { synthetic } from '../helpers/fixtures.js';
+
+// Cria tabelas a partir das colunas usadas nos INSERTs (o esquema real do jogo não está no repositório).
+function load(sql) {
+  const db = new DatabaseSync(':memory:');
+  const tables = new Map();
+  for (const [, table, cols] of sql.matchAll(/INSERT INTO "(\w+)" \(([^)]+)\)/g))
+    tables.set(table, new Set([...(tables.get(table) || []), ...cols.split(',')]));
+  tables.get('passive_skills').add('"passive_skill_effect_id"');
+  for (const [table, cols] of tables)
+    db.exec(`CREATE TABLE "${table}" (${[...cols].map((c) => (c === '"id"' ? '"id" INTEGER PRIMARY KEY' : c))})`);
+  db.exec(sql);
+  return db;
+}
+const orphans = (db, table, col, target) =>
+  db
+    .prepare(
+      `SELECT "${col}" v FROM "${table}" WHERE "${col}" NOT IN (0) AND "${col}" NOT IN (SELECT id FROM "${target}")`,
+    )
+    .all();
+
+describe('SQL exportado', () => {
+  it('executa no SQLite sem IDs duplicados e sem referências órfãs', () => {
+    const db = load(makeSQL(synthetic()).sql);
+    for (const [table, col, target] of [
+      ['cards', 'character_id', 'characters'],
+      ['cards', 'card_unique_info_id', 'card_unique_infos'],
+      ['cards', 'passive_skill_set_id', 'passive_skill_sets'],
+      ['cards', 'leader_skill_set_id', 'leader_skill_sets'],
+      ['card_specials', 'card_id', 'cards'],
+      ['card_specials', 'special_set_id', 'special_sets'],
+      ['card_specials', 'view_id', 'special_views'],
+      ['specials', 'special_set_id', 'special_sets'],
+      ['leader_skills', 'leader_skill_set_id', 'leader_skill_sets'],
+      ['leader_skills', 'sub_target_type_set_id', 'sub_target_type_sets'],
+      ['passive_skills', 'sub_target_type_set_id', 'sub_target_type_sets'],
+      ['passive_skills', 'passive_skill_effect_id', 'passive_skill_effects'],
+      ['passive_skill_set_relations', 'passive_skill_id', 'passive_skills'],
+      ['passive_skill_set_relations', 'passive_skill_set_id', 'passive_skill_sets'],
+      ['card_active_skills', 'active_skill_set_id', 'active_skill_sets'],
+      ['active_skills', 'active_skill_set_id', 'active_skill_sets'],
+      ['active_skill_sets', 'special_view_id', 'special_views'],
+      ['card_category_id_aggregations', 'card_id', 'cards'],
+    ])
+      expect(orphans(db, table, col, target), `${table}.${col}`).toEqual([]);
+  });
+
+  it('preserva valores configurados', () => {
+    const p = synthetic(),
+      db = load(makeSQL(p).sql),
+      card = { ...db.prepare('SELECT * FROM cards').get() };
+    expect(card).toMatchObject({
+      id: 1990011,
+      name: p.name,
+      hp_max: 28500,
+      atk_max: 27500,
+      def_max: 24500,
+      element: 22,
+    });
+    expect([1, 2, 3, 4, 5, 6, 7].map((i) => card[`link_skill${i}_id`])).toEqual(p.links);
+    expect(db.prepare('SELECT count(*) n FROM passive_skills').get().n).toBe(13);
+    const values = db.prepare(
+      'SELECT eff_value1 a, eff_value2 b, eff_value3 c FROM passive_skills WHERE efficacy_type=?',
+    );
+    expect({ ...values.get(13) }).toEqual({ a: 35, b: 0, c: 0 }); // 65% de redução = 35% do dano recebido
+    expect({ ...values.get(81) }).toEqual({ a: 0, b: 0, c: 100 });
+    expect(JSON.parse(db.prepare('SELECT card_category_ids c FROM card_category_id_aggregations').get().c)).toEqual(
+      p.categories,
+    );
+  });
+
+  it('escapa texto livre', () => {
+    const name = `x'); DROP TABLE cards;--`;
+    expect(
+      load(makeSQL({ ...synthetic(), name }).sql)
+        .prepare('SELECT name FROM cards')
+        .get().name,
+    ).toBe(name);
+  });
+
+  // Defeito herdado da v2.0, mantido de propósito: mudar IDs exige decisão de compatibilidade (docs/LIMITACOES.md).
+  it('CONHECIDO: Active Skill do ID N colide com a view de 12 Ki do ID N+2', () => {
+    const views = (id) =>
+      [...makeSQL({ ...synthetic(), id }).sql.matchAll(/INTO "special_views" \([^)]*\) VALUES \((\d+)/g)].map(
+        (m) => m[1],
+      );
+    expect(views(199001).filter((v) => views(199003).includes(v))).toHaveLength(1);
+  });
+});
