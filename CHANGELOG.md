@@ -12,6 +12,8 @@ Formato baseado em Keep a Changelog; versões seguem SemVer.
   card de teste.
 - Enquadramento por cena, com zoom, posição, fundo desfocado ou preto e prévia igual ao resultado.
 - Reforço do volume do áudio incluído no USM.
+- Revisão dos vídeos: muda o nome das quatro cinemáticas no card, para o jogo não reaproveitar vídeos antigos. Com 0, os
+  nomes são os da v2.0.
 - Active Skill de ataque: causa dano (550% mais ATK temporário), com momento do dano marcado no Animation Studio. A de
   suporte continua exportando o mesmo SQL e Lua da v2.0. Ainda não testada no jogo.
 - Retrato circular separado da miniatura (opcional) e orientação na tela sobre recorte e buff de ATK no golpe da Active.

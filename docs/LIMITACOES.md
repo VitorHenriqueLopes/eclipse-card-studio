@@ -26,6 +26,9 @@
   cujo `increase_rate` é 550 mais o ATK temporário (396: +318% = 868; 397: +600% = 1150; 395: +1000% = 1550). O script fica em
   `lua/ab_script/ultimate_special/ut<ID>.lua`. Os 134 scripts do jogo consultados usam `dealDamage`, `_IS_DODGE_` e
   `_IS_SKIP_`. O nosso repete o do Super Attack, que já rodou no jogo; a Active em si ainda não foi testada. Só atinge um inimigo.
+- **Vídeos antigos após atualizar:** num card de teste, os ataques de 12 e 18 Ki continuaram mostrando os vídeos da versão
+  anterior, embora o pacote novo estivesse correto. A causa provável é o reaproveitamento de arquivos com o mesmo nome. Aumente
+  a "Revisão dos vídeos" ao trocar cinemáticas. A arte animada não muda de nome: o jogo a procura pelo ID do card.
 - **Ordem do buff da Active:** não há fonte que confirme se o ATK por turnos (`active_skills`) vale antes do `dealDamage` da
   própria Active. O garantido é o `increase_rate`. Para um buff de +100% valer no golpe, use (550 + temporário) × 2 − 550. Se o
   jogo também aplicar o buff antes, o golpe sai mais forte que o previsto.
