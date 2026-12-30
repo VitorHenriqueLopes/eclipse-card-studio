@@ -235,7 +235,7 @@
               <label
                 >Cinemática<select id="tlSlot">
                   <option value="intro">Entrada</option>
-                  <option value="sa">Super Attack · 12 Ki</option>
+                  <option value="sa" selected>Super Attack · 12 Ki</option>
                   <option value="ultra">Ultra Super Attack · 18 Ki</option>
                   <option value="active">Active Skill</option>
                 </select></label
@@ -253,14 +253,19 @@
               ><button id="tlMark">Marcar impacto aqui</button><button id="tlUseDuration">Usar duração do vídeo</button>
             </div>
             <div class="timeline-track" id="tlTrack">
+              <div id="tlEnd" title="Fim exportado" hidden></div>
               <div id="tlMarker"></div>
               <div id="tlCursor"></div>
             </div>
-            <input aria-label="Posição da animação" id="tlSeek" type="range" min="0" max="10" step=".01" value="0" />
+            <input aria-label="Posição da animação" id="tlSeek" type="range" min="0" max="10" step=".001" value="0" />
             <div class="row">
               <span id="tlTime" class="muted">0.00 s / 10.00 s</span
-              ><span id="tlImpactLabel" class="pill">Sem dano</span>
+              ><span id="tlImpactLabel" class="pill">Sem dano</span
+              ><label class="inline"
+                >Impacto (s)<input id="tlImpact" type="number" min="0" max="120" step=".001" style="width: 110px"
+              /></label>
             </div>
+            <p id="tlNotice" class="muted" role="status"></p>
           </div>
           <div class="panel">
             <h3>Áudio de prévia e eventos</h3>

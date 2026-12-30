@@ -2,12 +2,8 @@
 
 ## Defeitos herdados da v2.0 (mantidos na recuperação)
 
-1. **Marcação de impacto.** Reproduzido no navegador:
-   - A tela abre em "Entrada", que não tem dano: o botão fica desabilitado e o clique na timeline não faz nada, sem
-     explicação.
-   - A timeline usa a duração _configurada_, não a do vídeo. Se o vídeo for maior, a barra não alcança o trecho final e
-     "Marcar impacto aqui" grava um tempo além do fim, recusado só na exportação.
-   - "Usar duração do vídeo" não reajusta um impacto que ficou fora do novo limite.
+1. **Marcação de impacto.** Corrigida na 2.0.1. Eventos sonoros que ficarem além de uma duração reduzida ainda são
+   apontados só na verificação.
 2. **Colisão de IDs.** A view da Active Skill do personagem N (C×10+31) é igual à view de 12 Ki do personagem N+2. Dois
    cards assim no mesmo banco entram em conflito. Contorno: não use N+2 quando N tiver Active Skill. A correção muda um
    ID exportado e precisa de decisão do mantenedor.

@@ -1,9 +1,33 @@
 import { studio } from '../core/state.js';
 import { $, num, val } from '../ui/dom.js';
+import { lastImpact, placeImpact, timelineExtent } from './timing.js';
 
 let currentSlot = 'intro',
   videoURL = null,
-  audioURL = null;
+  audioURL = null,
+  cursor = 0; // posição usada quando não há vídeo carregado
+const NO_DAMAGE =
+  'Esta cinemática não causa dano, por isso não tem impacto. Escolha o Super Attack de 12 Ki ou o Ultra de 18 Ki.';
+function notice(text = '') {
+  $('tlNotice').textContent = text || (hasImpact() ? '' : NO_DAMAGE);
+}
+const mediaReady = () => $('tlPlayer').readyState >= 1 && !$('tlPlayer').error;
+const mediaDuration = () => (mediaReady() ? $('tlPlayer').duration : NaN);
+const position = () => (mediaReady() ? $('tlPlayer').currentTime : cursor);
+const extent = () => timelineExtent(duration(), mediaDuration());
+function setImpact(time) {
+  if (!hasImpact()) return;
+  const r = placeImpact(time, duration(), mediaDuration());
+  $(currentSlot + 'Impact').value = r.impact;
+  if (r.note === 'extended') $(currentSlot + 'Seconds').value = r.seconds;
+  timelinePosition();
+  notice(
+    {
+      extended: `A duração exportada passou para ${r.seconds} s, a do vídeo, para incluir este impacto.`,
+      clamped: `O impacto precisa ocorrer antes do fim. Foi ajustado para ${r.impact} s.`,
+    }[r.note],
+  );
+}
 function duration() {
   return Math.max(0.1, num(currentSlot + 'Seconds') || 1);
 }
@@ -11,18 +35,22 @@ function hasImpact() {
   return ['sa', 'ultra'].includes(currentSlot);
 }
 function timelinePosition() {
-  const pl = $('tlPlayer'),
-    d = duration(),
-    t = pl.currentTime || 0,
+  const seconds = duration(),
+    d = extent(),
+    t = position(),
     i = hasImpact() ? num(currentSlot + 'Impact') : 0;
   $('tlSeek').max = d;
   $('tlSeek').value = Math.min(t, d);
   $('tlCursor').style.left = Math.min(100, (t / d) * 100) + '%';
+  $('tlEnd').hidden = d <= seconds;
+  $('tlEnd').style.left = (seconds / d) * 100 + '%';
   $('tlMarker').style.display = hasImpact() ? 'block' : 'none';
   $('tlMarker').style.left = Math.min(100, (i / d) * 100) + '%';
-  $('tlTime').textContent = t.toFixed(2) + ' s / ' + d.toFixed(2) + ' s';
+  $('tlTime').textContent =
+    t.toFixed(2) + ' s / ' + d.toFixed(2) + ' s' + (d > seconds ? ' · exporta até ' + seconds.toFixed(2) + ' s' : '');
   $('tlImpactLabel').textContent = hasImpact() ? 'Impacto: ' + i.toFixed(2) + ' s' : 'Sem dano';
-  $('tlMark').disabled = !hasImpact();
+  $('tlMark').disabled = $('tlImpact').disabled = !hasImpact();
+  if (document.activeElement !== $('tlImpact')) $('tlImpact').value = hasImpact() ? i : '';
   $('impactFlash').hidden = !hasImpact() || Math.abs(t - i) > 0.22;
 }
 function renderCues() {
@@ -64,6 +92,7 @@ export function refreshTimeline() {
   currentSlot = $('tlSlot').value;
   const pl = $('tlPlayer'),
     au = $('tlAudioPlayer');
+  cursor = 0;
   pl.pause();
   au.pause();
   if (videoURL) URL.revokeObjectURL(videoURL);
@@ -89,6 +118,7 @@ export function refreshTimeline() {
   $('tlAudio').value = '';
   timelinePosition();
   renderCues();
+  notice();
 }
 studio.refreshTimeline = refreshTimeline;
 $('tlSlot').onchange = refreshTimeline;
@@ -124,36 +154,35 @@ $('tlFull').onclick = () => {
     .catch(() => alert('Tela cheia indisponível neste navegador.'));
 };
 $('tlUseDuration').onclick = () => {
-  const d = $('tlPlayer').duration;
+  const d = mediaDuration();
   if (Number.isFinite(d) && d > 0) {
-    $(currentSlot + 'Seconds').value = d.toFixed(2);
-    timelinePosition();
+    $(currentSlot + 'Seconds').value = Math.round(d * 1000) / 1000;
+    if (hasImpact() && num(currentSlot + 'Impact') > lastImpact(duration())) setImpact(num(currentSlot + 'Impact'));
+    else {
+      timelinePosition();
+      notice();
+    }
   } else alert('Importe um vídeo válido.');
 };
-$('tlMark').onclick = () => {
-  if (hasImpact()) {
-    $(currentSlot + 'Impact').value = $('tlPlayer').currentTime.toFixed(2);
-    timelinePosition();
-  }
+$('tlMark').onclick = () => setImpact(position());
+$('tlImpact').onchange = () => {
+  if ($('tlImpact').value === '') timelinePosition();
+  else setImpact(num('tlImpact'));
+  $('tlImpact').value = val(currentSlot + 'Impact');
 };
 $('tlSeek').oninput = () => {
   const p = $('tlPlayer');
-  if (Number.isFinite(p.duration)) p.currentTime = Math.min(+val('tlSeek'), p.duration);
+  cursor = +val('tlSeek');
+  if (Number.isFinite(mediaDuration())) p.currentTime = Math.min(cursor, p.duration);
   timelinePosition();
 };
 $('tlTrack').onclick = (e) => {
   const r = e.currentTarget.getBoundingClientRect();
-  if (hasImpact()) {
-    $(currentSlot + 'Impact').value = Math.min(
-      duration() - 0.01,
-      ((e.clientX - r.left) / r.width) * duration(),
-    ).toFixed(2);
-    timelinePosition();
-  }
+  setImpact(((e.clientX - r.left) / r.width) * extent());
 };
 $('addCue').onclick = () => {
   (studio.cues[currentSlot] ??= []).push({
-    time: Math.min(duration() - 0.01, $('tlPlayer').currentTime || 0),
+    time: Math.min(duration() - 0.01, position()),
     id: 0,
   });
   renderCues();
@@ -174,6 +203,11 @@ tl.addEventListener('seeked', () => {
 });
 tl.addEventListener('timeupdate', timelinePosition);
 tl.addEventListener('loadedmetadata', timelinePosition);
+tl.addEventListener('error', () => {
+  if (!tl.getAttribute('src')) return;
+  timelinePosition();
+  notice('O navegador não conseguiu abrir este vídeo. Use MP4 (H.264) ou WebM. A barra ainda permite marcar o tempo.');
+});
 document.querySelector('[data-page=timeline]').addEventListener('click', timelinePosition);
 document.addEventListener('input', (e) => {
   if ($('timeline').classList.contains('active') && e.target.id !== 'tlSeek') timelinePosition();

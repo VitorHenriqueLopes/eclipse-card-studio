@@ -1,6 +1,6 @@
 {
   "name": "eclipse-card-studio",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
   "description": "Editor local de cards LR personalizados e pacotes para o ECLP Builder",
   "license": "MIT",

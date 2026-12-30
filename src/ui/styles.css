@@ -475,6 +475,9 @@ label {
   width: 3px;
   background: #f7b66d;
 }
+.timeline-track > #tlEnd {
+  background: #8695ad;
+}
 .timeline-track > #tlCursor {
   background: #fd6586;
   width: 2px;
