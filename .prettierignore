@@ -1,0 +1,6 @@
+dist
+node_modules
+recovered
+package-lock.json
+src/core/database.js
+tests/fixtures/local

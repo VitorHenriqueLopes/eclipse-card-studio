@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Eclipse Card Studio</title>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Eclipse <em>Card Studio</em></h1>
+        <small>Oficina de personagens originais · v2.0</small>
+      </div>
+      <div class="toolbar">
+        <button id="load">Importar JSON</button><button id="save">Baixar JSON</button
+        ><button id="saveLocal">Salvar projeto</button><button class="primary" id="export">Exportar ZIP</button
+        ><input id="projectFile" type="file" accept=".json" hidden />
+      </div>
+    </header>
+    <main>
+      <nav id="nav">
+        <div class="nav-label">ESPAÇO DE TRABALHO</div>
+        <button data-page="projects">Projetos salvos</button>
+        <div class="nav-label">CONFIGURAÇÃO</div>
+        <button class="active" data-page="identity">Identidade e atributos</button
+        ><button data-page="categories">Categorias e links</button
+        ><button data-page="leader">Habilidade de líder</button><button data-page="passive">Habilidade passiva</button
+        ><button data-page="special">Super ataques</button><button data-page="media">Artes e animações</button
+        ><button data-page="activeSkill">Active Skill</button>
+        <div class="nav-label">PRODUÇÃO</div>
+        <button data-page="timeline">Animation Studio</button><button data-page="audio">Laboratório de áudio</button
+        ><button data-page="sim">Simulador de batalha</button><button data-page="finish">Validação e exportação</button>
+        <p>
+          Você cria o card aqui. O ZIP gerado será importado no ECLP Builder. Nenhum arquivo é enviado a um servidor.
+        </p>
+      </nav>
+      <div>
+        <section id="projects" class="section">
+          <h2>Meus projetos</h2>
+          <p class="muted">Armazene o card e seus arquivos no navegador deste dispositivo.</p>
+          <div class="panel">
+            <div class="row">
+              <button class="primary" id="newProject">Novo personagem</button
+              ><button id="backupProject">Exportar projeto completo</button
+              ><button id="restoreProject">Importar projeto completo</button
+              ><input type="file" id="backupFile" accept=".zip" hidden />
+            </div>
+            <p id="localStatus" class="status">Nenhuma alteração salva nesta sessão.</p>
+            <div id="projectRows"></div>
+          </div>
+        </section>
+        <section id="identity" class="section active">
+          <h2>Identidade e atributos</h2>
+          <p class="muted">Configure um personagem LR personalizado.</p>
+          <div class="panel fields">
+            <label>Nome do personagem<input id="name" value="Novo personagem" /></label
+            ><label>Título<input id="title" placeholder="Título do card" /></label
+            ><label
+              >ID de personagem (190000–199999)<input
+                id="cid"
+                type="number"
+                min="190000"
+                max="199999"
+                value="198800" /></label
+            ><label>Elemento e classe<select id="element"></select></label
+            ><label>Custo<input type="number" id="cost" value="77" min="1" /></label
+            ><label>Raridade<input value="LR · nível 150 · SA nível 20" disabled /></label
+            ><label>HP base máximo<input id="hp" type="number" value="21000" min="1" /></label
+            ><label>ATK base máximo<input id="atk" type="number" value="19500" min="1" /></label
+            ><label>DEF base máximo<input id="def" type="number" value="13800" min="1" /></label
+            ><label>Versão do patch<input id="version" value="1.0.0" /></label
+            ><label>Autor<input id="author" value="Stunhely" /></label
+            ><label>UUID<input id="uuid" value="stunhely-card-198800" /></label>
+          </div>
+          <div class="panel muted">
+            Os atributos são os valores base, antes do potencial oculto. O editor utiliza IDs derivados do personagem e
+            verifica colisões conhecidas no snapshot do banco de dados fornecido.
+          </div>
+        </section>
+        <section id="categories" class="section">
+          <h2>Categorias e links</h2>
+          <div class="panel">
+            <h3>Categorias</h3>
+            <input id="catSearch" placeholder="Buscar categoria…" />
+            <div class="searchlist" id="catList"></div>
+            <p class="muted" id="catCount"></p>
+          </div>
+          <div class="panel">
+            <h3>Sete Link Skills</h3>
+            <div class="fields" id="links"></div>
+          </div>
+        </section>
+        <section id="leader" class="section">
+          <h2>Habilidade de líder</h2>
+          <p class="muted">Bônus dividido por atributo, incluindo bônus de categorias adicionais sem duplicação.</p>
+          <div class="panel fields">
+            <label>Nome<input id="leaderName" value="Leader Skill" /></label
+            ><label>Categoria principal<select id="leaderCat"></select></label
+            ><label>Ki +<input id="leaderKi" type="number" min="0" value="3" /></label
+            ><label>HP +%<input id="leaderHP" type="number" min="0" value="250" /></label
+            ><label>ATK +%<input id="leaderATK" type="number" min="0" value="220" /></label
+            ><label>DEF +%<input id="leaderDEF" type="number" min="0" value="220" /></label
+            ><label>Categoria adicional 1<select id="extra1"></select></label
+            ><label>Categoria adicional 2<select id="extra2"></select></label
+            ><label>Bônus adicional HP, ATK e DEF +%<input id="extraValue" type="number" min="0" value="50" /></label>
+          </div>
+        </section>
+        <section id="passive" class="section">
+          <h2>Habilidade passiva</h2>
+          <p class="muted">
+            Monte os efeitos um por vez. As condições e a descrição em inglês são geradas automaticamente.
+          </p>
+          <div class="panel">
+            <label>Nome da passiva<input id="passiveName" value="Unbreakable Will" /></label>
+            <div id="skillList"></div>
+            <button id="addSkill">+ Adicionar efeito</button>
+          </div>
+          <div class="panel muted">
+            Disponível: Ki, ATK, DEF, guarda, efetivo contra todos os tipos, esquiva, crítico, redução de dano e Super
+            Attack adicional. Condições: básica, entrada, receber ataque, receber nos primeiros 7 turnos, 24 Ki e
+            quantidade de aliados de categoria.
+          </div>
+        </section>
+        <section id="special" class="section">
+          <h2>Super ataques</h2>
+          <p class="muted">Configure os ataques de 12 e 18 Ki, o aumento de atributos, duração e momento do impacto.</p>
+          <div id="attackForms"></div>
+          <div class="panel">
+            <h3>Entrada</h3>
+            <label class="inline"><input type="checkbox" id="introEnabled" checked /> Ativar animação de entrada</label>
+            <div class="fields">
+              <label
+                >Duração em segundos<input
+                  id="introSeconds"
+                  type="number"
+                  min="1"
+                  max="120"
+                  step=".1"
+                  value="10" /></label
+              ><label
+                >Escala do vídeo<input id="introScale" type="number" min=".1" max="3" step=".05" value="1.3"
+              /></label>
+            </div>
+            <p class="muted">Vinculada à primeira passiva de entrada. Precisa existir pelo menos uma.</p>
+          </div>
+        </section>
+        <section id="media" class="section">
+          <h2>Artes e animações</h2>
+          <p class="muted">
+            Utilize seus próprios arquivos. As artes PNG/JPG são ajustadas ao tamanho esperado. Para exportar, utilize
+            USM preparado. MP4 e WebM podem ser usados na prévia do Animation Studio.
+          </p>
+          <div class="panel">
+            <h3>Imagens</h3>
+            <label
+              >Carregar arquivos de um ZIP de card existente (opcional)<input type="file" id="baseZip" accept=".zip"
+            /></label>
+            <p class="muted" id="baseZipStatus">
+              Importa os recursos de um pacote anterior. Os nomes, atributos e habilidades continuam editáveis
+              separadamente.
+            </p>
+            <div class="filegrid" id="imageFiles"></div>
+            <p class="muted">
+              O retrato, círculo de batalha e banner da passiva são gerados da arte principal se você não fornecer
+              versões personalizadas.
+            </p>
+          </div>
+          <div class="panel">
+            <h3>Cinemáticas USM</h3>
+            <div class="filegrid" id="movieFiles"></div>
+          </div>
+          <div class="panel">
+            <h3>Sprites LWF e texturas</h3>
+            <p class="muted">
+              Cada grupo recebe o arquivo LWF que você já tem e todos os PNGs do atlas. Os PNGs mantêm seus nomes
+              originais (ex.: lwf_image0.png).
+            </p>
+            <div class="filegrid" id="spriteFiles"></div>
+          </div>
+        </section>
+        <section id="activeSkill" class="section">
+          <h2>Active Skill</h2>
+          <p class="muted">Habilidade de suporte com ativação por turno, exportação experimental.</p>
+          <div class="panel">
+            <label class="inline"><input id="activeEnabled" type="checkbox" /> Ativar Active Skill de suporte</label>
+            <div class="fields">
+              <label>Nome<input id="activeName" value="Crimson Ascension" /></label
+              ><label
+                >A partir do turno<select id="activeTurn">
+                  <option value="3">3</option>
+                  <option value="4" selected>4</option>
+                  <option value="5">5</option>
+                  <option value="6">6</option>
+                </select></label
+              ><label>ATK +%<input type="number" id="activeAtk" value="50" min="0" max="999" /></label
+              ><label>DEF +%<input type="number" id="activeDef" value="0" min="0" max="999" /></label
+              ><label>Ki +<input type="number" id="activeKi" value="0" min="0" max="24" /></label
+              ><label
+                >Alvo<select id="activeTarget">
+                  <option value="1">Próprio personagem</option>
+                  <option value="2">Todos os aliados</option>
+                </select></label
+              ><label>Duração (turnos)<input id="activeDuration" type="number" value="1" min="1" max="7" /></label
+              ><label
+                >Duração da animação (s)<input
+                  id="activeSeconds"
+                  type="number"
+                  value="6"
+                  min=".1"
+                  max="120"
+                  step=".1" /></label
+              ><label>USM original<input id="f_active" type="file" accept=".usm" /></label>
+            </div>
+            <p class="muted">
+              Uma ativação por batalha. Suporte ATK, DEF e Ki. Sem dano direto; validação no jogo pendente.
+            </p>
+          </div>
+          <div class="panel">
+            <h3>Habilidades avançadas</h3>
+            <label
+              >Notas de Standby, Finish, Revival, Domínio ou transformação<textarea
+                id="advancedNotes"
+                placeholder="Planeje a condição e efeito para uma futura implementação."
+              ></textarea>
+            </label>
+            <p class="muted">Apenas planejamento: estas notas não são convertidas em habilidades no ZIP.</p>
+          </div>
+        </section>
+        <section id="timeline" class="section">
+          <h2>Animation Studio</h2>
+          <p class="muted">Configure o tempo do vídeo, o impacto e os efeitos sonoros do seu personagem.</p>
+          <div class="panel">
+            <div class="fields">
+              <label
+                >Cinemática<select id="tlSlot">
+                  <option value="intro">Entrada</option>
+                  <option value="sa">Super Attack · 12 Ki</option>
+                  <option value="ultra">Ultra Super Attack · 18 Ki</option>
+                  <option value="active">Active Skill</option>
+                </select></label
+              ><label
+                >Vídeo para prévia (MP4/WebM)<input type="file" id="tlVideo" accept="video/mp4,video/webm"
+              /></label>
+            </div>
+            <div class="videoStage">
+              <video id="tlPlayer" playsinline controls preload="metadata"></video>
+              <div id="tlEmpty">Importe um vídeo original para visualizar aqui.</div>
+              <div id="impactFlash" hidden>IMPACTO</div>
+            </div>
+            <div class="row">
+              <button id="tlPlay">Reproduzir / Pausar</button><button id="tlFull">Tela cheia</button
+              ><button id="tlMark">Marcar impacto aqui</button><button id="tlUseDuration">Usar duração do vídeo</button>
+            </div>
+            <div class="timeline-track" id="tlTrack">
+              <div id="tlMarker"></div>
+              <div id="tlCursor"></div>
+            </div>
+            <input aria-label="Posição da animação" id="tlSeek" type="range" min="0" max="10" step=".01" value="0" />
+            <div class="row">
+              <span id="tlTime" class="muted">0.00 s / 10.00 s</span
+              ><span id="tlImpactLabel" class="pill">Sem dano</span>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Áudio de prévia e eventos</h3>
+            <div class="fields">
+              <label>Faixa original separada (prévia)<input id="tlAudio" type="file" accept="audio/*" /></label
+              ><label>Volume da faixa<input id="tlVolume" type="range" min="0" max="1" step=".05" value="1" /></label>
+            </div>
+            <audio id="tlAudioPlayer" controls></audio>
+            <p class="muted">
+              O áudio da prévia não é inserido no USM. Para exportação, você pode adicionar IDs de efeitos sonoros
+              nativos conhecidos e autorizados.
+            </p>
+            <div id="cueList"></div>
+            <button id="addCue">Adicionar evento de som</button>
+          </div>
+        </section>
+        <section id="audio" class="section">
+          <h2>Laboratório de áudio</h2>
+          <p class="muted">Confira as assinaturas e prepare seus próprios arquivos de voz e efeitos.</p>
+          <div class="panel">
+            <h3>Inspecionar arquivos</h3>
+            <label
+              >Selecionar USM, ACB, AWB ou ADX<input
+                type="file"
+                id="audioInspect"
+                multiple
+                accept=".usm,.acb,.awb,.adx"
+            /></label>
+            <pre id="audioReport" class="status">Nenhum arquivo selecionado.</pre>
+          </div>
+          <div class="panel">
+            <h3>Converter áudio original</h3>
+            <label>Áudio WAV, MP3, OGG ou M4A<input type="file" id="audioConvert" accept="audio/*" /></label>
+            <p class="muted">
+              Conversão local para WAV PCM ou ADX, 32 kHz mono. O banco AWB de arquivos ADX precisa de uma tabela ACB
+              vinculada, que ainda não é gerada.
+            </p>
+            <div class="row">
+              <button id="convertWav">Converter e baixar WAV</button
+              ><button id="convertAdx">Converter e baixar ADX</button
+              ><button id="queueAdx">Adicionar ao banco AWB</button>
+            </div>
+            <h3 style="margin-top: 20px">Banco AWB experimental</h3>
+            <div id="awbQueue" class="muted">Nenhuma faixa</div>
+            <div class="row"><button id="exportAwb">Baixar AWB</button><button id="clearAwb">Limpar lista</button></div>
+            <p id="convertStatus" class="status">Aguardando áudio.</p>
+          </div>
+        </section>
+        <section id="sim" class="section">
+          <h2>Simulador de batalha</h2>
+          <p class="muted">Estimativa de atributos para comparar builds. Não replica o motor do jogo.</p>
+          <div class="panel">
+            <div class="fields three">
+              <label>Turno atual<input id="simTurn" type="number" value="1" min="1" max="99" /></label
+              ><label>Primeira aparição<input id="simEntry" type="number" value="1" min="1" max="99" /></label
+              ><label>Ki<input id="simKi" type="number" value="24" min="0" max="24" /></label
+              ><label>Aliados da categoria<input id="simTeam" type="number" value="4" min="0" max="7" /></label
+              ><label>Categoria da equipe<select id="simCat"></select></label
+              ><label
+                >Líderes aplicáveis<select id="simLeader">
+                  <option value="0">Nenhum</option>
+                  <option value="1">Um</option>
+                  <option value="2" selected>Dois</option>
+                </select></label
+              >
+            </div>
+            <div class="row" style="margin-top: 16px">
+              <label class="inline"><input type="checkbox" id="simHit" />Recebeu ataque</label
+              ><label class="inline"><input type="checkbox" id="simActive" />Active Skill ativada neste turno</label>
+            </div>
+            <div class="row" style="margin-top: 15px">
+              <button id="simAttack">Realizar Super Attack</button><button id="simNext">Próximo turno</button
+              ><button id="simReset">Limpar stacks</button>
+            </div>
+          </div>
+          <div class="simStats" id="simStats"></div>
+          <div class="panel">
+            <h3>Condições ativas</h3>
+            <div id="simEffects"></div>
+            <h3 style="margin-top: 20px">Histórico</h3>
+            <div id="simLog" class="muted">Nenhum ataque registrado.</div>
+          </div>
+        </section>
+        <section id="finish" class="section">
+          <h2>Validação e exportação</h2>
+          <div class="panel">
+            <h3>Resumo da exportação</h3>
+            <div id="summary" class="muted"></div>
+            <hr />
+            <button id="check">Verificar card</button> <button id="downloadSql">Exportar SQL separado</button>
+            <pre class="status" id="status">Selecione os arquivos e execute a verificação.</pre>
+          </div>
+          <div class="panel">
+            <h3>ECLP Builder</h3>
+            <p>
+              Importe o ZIP no
+              <a
+                style="color: #f8b66d"
+                href="https://dokkan-eclipse.com/tools/eclp-builder"
+                target="_blank"
+                rel="noopener"
+                >ECLP Builder</a
+              >. Use as informações do projeto e mantenha o UUID ao editar o mesmo card. Um projeto novo deve ter UUID e
+              ID exclusivos.
+            </p>
+            <p class="muted">
+              O ZIP é destinado a cards originais LR. Active Skill de suporte é experimental. Standby, transformação,
+              Revival, geração de LWF, conversão automática MP4 → USM e geração/vinculação ACB não estão disponíveis
+              nesta versão. Valide o patch no Eclipse.
+            </p>
+          </div>
+        </section>
+      </div>
+      <aside class="preview">
+        <div class="panel">
+          <div class="portrait" id="portrait">
+            <span>Importe sua arte<br />para visualizar</span>
+          </div>
+          <div class="portraitName" id="prevName">Novo personagem</div>
+          <div class="muted" id="prevTitle"></div>
+          <div class="row" style="margin-top: 9px">
+            <span class="pill">LR</span><span class="pill" id="prevElement">Super STR</span>
+          </div>
+          <div class="stats">
+            <div><small>HP</small><b id="pHP">21.000</b></div>
+            <div><small>ATK</small><b id="pATK">19.500</b></div>
+            <div><small>DEF</small><b id="pDEF">13.800</b></div>
+          </div>
+          <div id="prevCats" class="row"></div>
+        </div>
+        <p class="tiny">Prévia ilustrativa do seu card, não uma reprodução da interface do jogo.</p>
+      </aside>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
