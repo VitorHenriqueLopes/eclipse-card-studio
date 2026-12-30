@@ -260,6 +260,7 @@ export function getProject() {
   p.notes = val('advancedNotes');
   p.cues = studio.cues || {};
   if (file('cardbg')) p.animatedArt = true;
+  if (num('videoRevision')) p.videoRevision = num('videoRevision');
   return p;
 }
 export function preview() {
@@ -374,6 +375,7 @@ export function applyProject(p) {
     syncActiveKind();
   } else $('activeEnabled').checked = false;
   $('advancedNotes').value = p.notes || '';
+  $('videoRevision').value = p.videoRevision || 0;
   studio.cues = p.cues || {};
   studio.refreshTimeline?.();
 }

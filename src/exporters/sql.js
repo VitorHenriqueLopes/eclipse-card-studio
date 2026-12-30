@@ -183,7 +183,13 @@ export function makeSQL(p) {
   }
   add('passive_skill_sets', { id: C, name: p.passiveName, itemized_description: pd.trim() });
   const names = { sa: 'sp' + C + '1', ultra: 'sp' + C + '2', intro: 'pse' + C },
-    packs = { sa: 'sp_effect_a1_' + C + '1', ultra: 'sp_effect_a1_' + C + '2', intro: 'battle_' + C + '4' },
+    // Nome novo a cada revisão: o jogo pode reaproveitar um vídeo já instalado com o mesmo nome.
+    rev = p.videoRevision ? String(p.videoRevision).padStart(2, '0') : '',
+    packs = {
+      sa: 'sp_effect_a1_' + C + '1' + rev,
+      ultra: 'sp_effect_a1_' + C + '2' + rev,
+      intro: 'battle_' + C + '4' + rev,
+    },
     effectIds = { sa: C * 100 + 2, ultra: C * 100 + 3, intro: C * 100 + 4 };
   for (const [index, key] of ['sa', 'ultra'].entries()) {
     const s = p[key],
@@ -279,7 +285,7 @@ export function makeSQL(p) {
       cs = { 3: 4, 4: 5, 5: 200, 6: 388 }[s.turn];
     if (!cs) throw Error('Turno de Active Skill não mapeado.');
     names.active = (attack ? 'ut' : 'bs') + C;
-    packs.active = 'battle_' + C + '5';
+    packs.active = 'battle_' + C + '5' + rev;
     effectIds.active = C * 100 + 5;
     const parts = [];
     if (s.atk) parts.push('ATK +' + s.atk + '%');

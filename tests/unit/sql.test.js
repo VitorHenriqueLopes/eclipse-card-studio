@@ -30,6 +30,17 @@ describe('SQL exportado', () => {
     const m = makeSQL({ ...p, animatedArt: true });
     expect(load(m.sql).prepare('SELECT bg_effect_id v FROM cards').get().v).toBe(m.base);
   });
+  it('revisão dos vídeos muda o nome do arquivo e a referência no SQL', () => {
+    const p = { ...synthetic(), videoRevision: 1 },
+      m = makeSQL(p);
+    expect(m.packs.sa).toBe('sp_effect_a1_' + p.id + '101');
+    const names = load(m.sql)
+      .prepare('SELECT pack_name n FROM effect_packs')
+      .all()
+      .map((x) => x.n);
+    expect(names.sort()).toEqual(Object.values(m.packs).sort());
+    expect(makeSQL(synthetic()).packs.sa).toBe('sp_effect_a1_' + p.id + '1');
+  });
   it('Active Skill de ataque causa dano e mantém os efeitos de suporte', () => {
     const p = synthetic();
     p.active = { ...p.active, enabled: true, attack: true, boost: 100, seconds: 6, impact: 4.5 };

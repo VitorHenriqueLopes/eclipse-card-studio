@@ -137,6 +137,7 @@ $('newProject').onclick = async () => {
   p.cues = {};
   p.notes = '';
   p.active.enabled = false;
+  delete p.videoRevision;
   applyProject(p);
   localStatus('Novo projeto iniciado.');
 };

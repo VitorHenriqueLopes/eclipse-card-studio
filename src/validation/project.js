@@ -12,6 +12,8 @@ export function projectErrors(p) {
     !Number.isInteger(p.id) || p.id < 190000 || p.id > 199999 || DB.reserved.includes(p.id),
     'ID inválido ou já reservado no banco de referência.',
   );
+  const rev = p.videoRevision ?? 0;
+  bad(!Number.isInteger(rev) || rev < 0 || rev > 99, 'A revisão dos vídeos deve ser um número de 0 a 99.');
   bad(!p.uuid.trim() || !p.author.trim() || !p.version.trim(), 'Preencha autor, versão e UUID.');
   bad(new Set(p.links).size !== 7, 'Escolha sete links diferentes.');
   bad(!p.categories.length, 'Selecione pelo menos uma categoria.');

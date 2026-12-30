@@ -94,8 +94,8 @@ function packName(slot) {
   try {
     const project = getProject();
     if (slot === 'cardbg') return 'card_' + project.id + '0';
-    if (slot === 'active') return 'battle_' + project.id + '5';
-    return makeSQL(project).packs[slot];
+    const packs = makeSQL({ ...project, active: { ...project.active, enabled: true } }).packs;
+    return packs[slot];
   } catch {
     return slot; // projeto ainda incompleto: o nome interno não impede a conversão
   }
